@@ -1,6 +1,5 @@
 const STORE_KEY='tea-around-corner-stories-v1';
 const palette=['#e6a15f','#d96e86','#79a99a','#8e8ac5','#e2bd63','#5d91b7','#bf806f','#86a75e'];
-const countryColor={};
 const form=document.getElementById('story-form'), storyInput=document.getElementById('story'), countryInput=document.getElementById('country');
 const list=document.getElementById('story-list'), count=document.getElementById('story-count'), feedback=document.getElementById('form-feedback');
 let activeCountry='';
@@ -31,13 +30,20 @@ list.addEventListener('click',async e=>{
 });
 document.getElementById('clear-filter').addEventListener('click',()=>{activeCountry='';render()});
 function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2200)}
-function updateGlobe(){if(!window.__teaGlobe)return;const counts={};stories.forEach(s=>counts[s.country]=(counts[s.country]||0)+1);document.getElementById('country-count').textContent=Object.keys(counts).length?Object.entries(counts).map(([k,v])=>k+': '+v).join(' · '):'No country activity yet';}
+function storyColor(name){let h=0;for(let i=0;i<name.length;i++)h=(h*31+name.charCodeAt(i))>>>0;return palette[h%palette.length]}
+function countryFill(feature){const name=feature.properties.name||'';const matching=stories.filter(s=>s.country.toLowerCase()===name.toLowerCase());if(!matching.length)return '#b8cbbd';return storyColor(name)}
+function updateGlobe(){
+ if(!window.__teaGlobe)return;
+ const counts={};stories.forEach(s=>counts[s.country]=(counts[s.country]||0)+1);
+ document.getElementById('country-count').textContent=Object.keys(counts).length?Object.entries(counts).map(([k,v])=>k+': '+v).join(' · '):'No country activity yet';
+ window.__teaGlobe.polygonCapColor(countryFill);
+}
 async function initGlobe(){
  const el=document.getElementById('globeViz');if(!window.Globe||!window.d3||!window.topojson){el.innerHTML='<p class="muted">The interactive globe could not load. You can still choose a country when posting.</p>';return}
  try{
   const world=await d3.json('https://unpkg.com/world-atlas@2/countries-110m.json');
   const countries=topojson.feature(world,world.objects.countries).features;
-  const globe=Globe()(el).width(el.clientWidth).height(360).backgroundColor('rgba(0,0,0,0)').showAtmosphere(true).atmosphereColor('#9dc7b2').atmosphereAltitude(.13).globeMaterial({color:'#dce8d9',roughness:.88}).polygonsData(countries).polygonCapColor(d=>{const name=d.properties.name||'';const n=stories.filter(s=>s.country.toLowerCase()===name.toLowerCase()).length;return n?palette[Math.min(n-1,palette.length-1)]: '#a9c0ae'}).polygonSideColor(()=> '#799b87').polygonStrokeColor(()=> '#edf3e9').polygonAltitude(.008).onPolygonClick(d=>{const n=d.properties.name||'';const match=stories.filter(s=>s.country.toLowerCase()===n.toLowerCase());if(match.length){activeCountry=match[0].country;render();document.getElementById('feed').scrollIntoView({behavior:'smooth'})}else toast('No stories tagged to '+n+' on this device yet')});
+  const globe=Globe()(el).width(el.clientWidth).height(360).backgroundColor('rgba(0,0,0,0)').showAtmosphere(true).atmosphereColor('#9dc7b2').atmosphereAltitude(.13).globeMaterial({color:'#dce8d9',roughness:.88}).polygonsData(countries).polygonCapColor(countryFill).polygonSideColor(()=> '#799b87').polygonStrokeColor(()=> '#edf3e9').polygonAltitude(.008).onPolygonClick(d=>{const n=d.properties.name||'';const match=stories.filter(s=>s.country.toLowerCase()===n.toLowerCase());if(match.length){activeCountry=match[0].country;render();document.getElementById('feed').scrollIntoView({behavior:'smooth'})}else toast('No stories tagged to '+n+' on this device yet')});
   globe.controls().autoRotate=true;globe.controls().autoRotateSpeed=.45;globe.controls().enableDamping=true;window.__teaGlobe=globe;window.addEventListener('resize',()=>globe.width(el.clientWidth));updateGlobe();
  }catch(e){el.innerHTML='<p class="muted">Globe unavailable right now. The rest of the site still works.</p>'}
 }
