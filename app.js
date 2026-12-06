@@ -3,7 +3,7 @@ const cfg=window.TEA_CONFIG||{};
 const client=(window.supabase&&cfg.url&&cfg.anonKey&&!cfg.anonKey.includes('PASTE_'))?window.supabase.createClient(cfg.url,cfg.anonKey):null;
 const form=document.getElementById('story-form'),storyInput=document.getElementById('story');
 const list=document.getElementById('story-list'),count=document.getElementById('story-count'),feedback=document.getElementById('form-feedback');
-let stories=[];let attachedLocation=null;let selectedArea=null;let mapProjection=null;let ratingStats={};let myRatings={};let storyComments={};
+let stories=[];let selectedCategory="All";let composeCategory="Work";let attachedLocation=null;let selectedArea=null;let mapProjection=null;let ratingStats={};let myRatings={};let storyComments={};
 const clientIdKey='tea-client-id-v1';
 let clientId=localStorage.getItem(clientIdKey);
 if(!clientId){clientId=crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random();localStorage.setItem(clientIdKey,clientId)}
@@ -33,15 +33,15 @@ function renderTrending(){
 function render(){
  if(count)count.textContent=stories.length;
  renderHeroChat();renderTrending();
- const visible=selectedArea?stories.filter(s=>s.latitude!=null&&s.longitude!=null&&distanceKm(Number(s.latitude),Number(s.longitude),selectedArea.lat,selectedArea.lon)<=20):stories;
- const feedLabel=document.getElementById('feed-label'),clearFilter=document.getElementById('clear-filter');if(feedLabel)feedLabel.textContent=selectedArea?'Stories within about 20 km of this map point':'Latest public stories';if(clearFilter)clearFilter.hidden=!selectedArea;
+ const areaStories=selectedArea?stories.filter(s=>s.latitude!=null&&s.longitude!=null&&distanceKm(Number(s.latitude),Number(s.longitude),selectedArea.lat,selectedArea.lon)<=20):stories;const visible=selectedCategory==='All'?areaStories:areaStories.filter(s=>(s.category||'Other')===selectedCategory);
+ const feedLabel=document.getElementById('feed-label'),clearFilter=document.getElementById('clear-filter');if(feedLabel)feedLabel.textContent=(selectedCategory==='All'?'Latest public stories':selectedCategory+' stories')+(selectedArea?' · near selected map point':'');if(clearFilter)clearFilter.hidden=!selectedArea;
  if(!list)return;
  if(!visible.length){list.innerHTML='<div class="empty-state"><span>💌</span><h3>The kettle is warming up.</h3><p>Be the first to share some tea with everyone.</p></div>';return}
- list.innerHTML=visible.map((s,i)=>'<article class="story-card"><div class="story-card-top"><span class="story-mini-logo">T</span><span class="story-card-label">A SECRET SHARED HERE</span><span class="story-card-dots">•••</span></div><div class="story-quote-mark">“</div><div class="story-card-body"><p class="story-text">'+safeText(s.body)+'</p></div><div class="story-card-footer"><span>Just someone, somewhere · '+safeText(niceDate(s.created_at))+'</span><span class="story-public-tag">✦ PUBLIC</span></div>'+starsMarkup(s)+commentsMarkup(s)+'<div class="story-actions"><button data-action="report" data-id="'+s.id+'">⚑ Report</button><button data-action="copy" data-id="'+s.id+'">↗ Share</button></div><span class="story-matters-sticker">YOUR<br>STORY<br>MATTERS</span></article>').join('');
+ list.innerHTML=visible.map((s,i)=>'<article class="story-card"><div class="story-card-top"><span class="story-mini-logo">T</span><span class="story-card-label">'+safeText(s.category||'Other').toUpperCase()+'</span><span class="story-card-dots">•••</span></div><div class="story-quote-mark">“</div><div class="story-card-body"><p class="story-text">'+safeText(s.body)+'</p></div><div class="story-card-footer"><span>Just someone, somewhere · '+safeText(niceDate(s.created_at))+'</span><span class="story-public-tag">✦ PUBLIC</span></div>'+starsMarkup(s)+commentsMarkup(s)+'<div class="story-actions"><button data-action="report" data-id="'+s.id+'">⚑ Report</button><button data-action="copy" data-id="'+s.id+'">↗ Share</button></div><span class="story-matters-sticker">YOUR<br>STORY<br>MATTERS</span></article>').join('');
 }
 async function loadStories(){
  if(!client){document.querySelector('.demo-warning').textContent='Connect Supabase to make the public wall shared across devices. See README.md for setup.';stories=[];render();return}
- const {data,error}=await client.from('stories').select('id,body,created_at,latitude,longitude').order('created_at',{ascending:false}).limit(200);
+ const {data,error}=await client.from('stories').select('id,body,category,created_at,latitude,longitude').order('created_at',{ascending:false}).limit(200);
  if(error){feedback.textContent='Could not load the public wall. Check the database setup.';console.error(error);return}
  stories=data||[];
  const [ratingResult,commentResult]=await Promise.all([client.from('story_ratings').select('story_id,client_token,rating'),client.from('story_comments').select('id,story_id,body,created_at').order('created_at',{ascending:true})]);
@@ -50,6 +50,10 @@ async function loadStories(){
  storyComments={};if(!commentResult.error)(commentResult.data||[]).forEach(c=>{(storyComments[c.story_id]||(storyComments[c.story_id]=[])).push(c)});else console.error(commentResult.error);
  document.querySelector('.demo-warning').textContent='Posts appear publicly as soon as they are submitted. Use Report if you see harmful or private information.';render();updateStoryDots();
 }
+const composeCategoryBar=document.getElementById('compose-category');
+if(composeCategoryBar)composeCategoryBar.addEventListener('click',e=>{const b=e.target.closest('button[data-category]');if(!b)return;composeCategory=b.dataset.category;document.getElementById('story-category').value=composeCategory;composeCategoryBar.querySelectorAll('.category-chip').forEach(x=>x.classList.toggle('active',x===b));});
+const categoryFilter=document.getElementById('category-filter');
+if(categoryFilter)categoryFilter.addEventListener('click',e=>{const b=e.target.closest('button[data-category]');if(!b)return;selectedCategory=b.dataset.category;categoryFilter.querySelectorAll('.category-chip').forEach(x=>x.classList.toggle('active',x===b));render();});
 if(storyInput&&form){
 storyInput.addEventListener('input',()=>document.getElementById('char-count').textContent=storyInput.value.length+' characters');
 form.addEventListener('submit',async e=>{
@@ -57,7 +61,7 @@ form.addEventListener('submit',async e=>{
  if(!body||!document.getElementById('agree').checked){feedback.textContent='Write a message and accept the community rules.';return}
  if(!client){feedback.textContent='The shared database is not connected yet. Follow the Supabase setup in README.md.';return}
  const submit=form.querySelector('button[type="submit"]');submit.disabled=true;feedback.textContent='Publishing…';
- const {data,error}=await client.from('stories').insert({body,client_token:clientId,latitude:attachedLocation?attachedLocation.latitude:null,longitude:attachedLocation?attachedLocation.longitude:null}).select('id,body,created_at,latitude,longitude').single();
+ const {data,error}=await client.from('stories').insert({body,category:composeCategory,client_token:clientId,latitude:attachedLocation?attachedLocation.latitude:null,longitude:attachedLocation?attachedLocation.longitude:null}).select('id,body,category,created_at,latitude,longitude').single();
  submit.disabled=false;
  if(error){feedback.textContent='Could not publish. Please try again.';console.error(error);return}
  stories.unshift(data);attachedLocation=null;document.getElementById('location-status').textContent='Location is optional and off.';document.getElementById('attach-location').textContent='◎ Attach my approximate location';render();updateStoryDots();form.reset();document.getElementById('char-count').textContent='0 characters';feedback.textContent='Your story is now public for everyone to read.';const feedTarget=document.getElementById('feed');if(feedTarget)feedTarget.scrollIntoView({behavior:'smooth'});else window.location.href='index.html#feed';
