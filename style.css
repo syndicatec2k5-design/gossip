@@ -41,3 +41,25 @@ body{background:linear-gradient(135deg,#fff7fb 0%,#f5f1ff 28%,#eff9ff 58%,#fff7e
 .story-country{color:#fff}
 .live-pill{background:linear-gradient(100deg,#fff0f7,#f2edff,#eaf8ff);color:#7650b8}
 .section-kicker{color:#8a55c8}
+
+
+/* Corkboard story wall with its little tea-time characters */
+.feed-panel{position:relative;background-color:#bd8452;background-image:radial-gradient(ellipse at 20% 30%,#d49b68 0 1px,transparent 2px),radial-gradient(ellipse at 75% 65%,#9d683f 0 1px,transparent 2px),repeating-linear-gradient(8deg,rgba(255,255,255,.045) 0 2px,rgba(95,49,24,.045) 3px 5px),linear-gradient(135deg,#c58c5b,#a96f43);border:8px solid #80502f;box-shadow:inset 0 0 0 2px #d7a879,inset 0 0 28px #60371855,0 18px 45px #57331b30}
+.feed-panel .feed-heading h2,.feed-panel .feed-heading .section-kicker{color:#fffaf1}
+.feed-panel .live-pill{background:#fff4e3;color:#8a542f}
+.feed-panel .feed-tools{border-color:#ffffff55;color:#fff6e9}
+.feed-panel .quiet-btn{color:#fff}
+.wall-decorations{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:94px;padding:8px 4px 14px}
+.wall-cup{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:74px;color:#fff8ec;transform:rotate(-7deg);text-shadow:0 2px 3px #68412488}
+.wall-cup span{font-size:48px;line-height:1;filter:drop-shadow(0 5px 3px #633d2c55)}
+.wall-cup small{font-size:9px;font-weight:800;letter-spacing:1px;text-transform:uppercase;margin-top:5px}
+.wall-fly{display:flex;align-items:center;gap:7px;flex-direction:row-reverse}
+.fly-bug{font-size:31px;transform:rotate(-18deg);filter:drop-shadow(0 3px 2px #603a2555)}
+.fly-bubble{position:relative;max-width:170px;background:#fff9ec;color:#59402f;border:2px solid #8d5c38;border-radius:18px 18px 18px 4px;padding:10px 13px;font:800 12px/1.3 'Playfair Display',serif;box-shadow:0 4px 0 #74482c44;transform:rotate(2deg)}
+.fly-bubble:after{content:"";position:absolute;right:-7px;bottom:5px;width:12px;height:12px;background:#fff9ec;border-right:2px solid #8d5c38;border-bottom:2px solid #8d5c38;transform:rotate(-25deg)}
+.feed-panel .story-list{padding:16px 2px 4px}
+.feed-panel .story-card{border:2px solid #fff4dc;box-shadow:0 5px 12px #58331f40;transform:rotate(-.35deg)}
+.feed-panel .story-card:nth-child(even){transform:rotate(.45deg)}
+.feed-panel .story-text{font-style:italic}
+.feed-panel .demo-warning{background:#fff2df;color:#80512f}
+@media(max-width:480px){.feed-panel{border-width:5px;padding:17px}.wall-decorations{min-height:80px}.wall-cup span{font-size:40px}.fly-bubble{font-size:11px;max-width:145px}}
