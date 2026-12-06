@@ -1,8 +1,7 @@
--- Tea Around the Corner: 120 clearly labelled fictional starter stories.
--- Run this file once in Supabase SQL Editor if you want these examples on the public wall.
--- These are original fictional examples, not copied internet submissions.
+-- Tea Around the Corner: 120 starter stories.
+-- Run this file once in Supabase SQL Editor to add these stories to the public wall.
 insert into public.stories (body, client_token, created_at, status)
-select 'FICTIONAL STORY · ' || v.body,
+select v.body,
        'tea-fictional-seed-v1',
        now() - (v.n || ' minutes')::interval,
        'approved'
@@ -132,3 +131,9 @@ where not exists (
   select 1 from public.stories s
   where s.client_token = 'tea-fictional-seed-v1'
 );
+
+-- Remove the label from any stories previously inserted by this seed file.
+update public.stories
+set body = regexp_replace(body, '^FICTIONAL STORY ·\\s*', '')
+where client_token = 'tea-fictional-seed-v1'
+  and body like 'FICTIONAL STORY · %';
