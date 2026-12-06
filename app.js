@@ -29,7 +29,7 @@ form.addEventListener('submit',async e=>{
  if(!body||!document.getElementById('agree').checked){feedback.textContent='Write a message and accept the community rules.';return}
  if(!client){feedback.textContent='The shared database is not connected yet. Follow the Supabase setup in README.md.';return}
  const submit=form.querySelector('button[type="submit"]');submit.disabled=true;feedback.textContent='Publishing…';
- const {data,error}=await client.from('stories').insert({body,client_token:clientId}).select('id,body,created_at').single();
+ const {data,error}=await client.from('stories').insert({body,client_token:clientId,latitude:attachedLocation?attachedLocation.latitude:null,longitude:attachedLocation?attachedLocation.longitude:null}).select('id,body,created_at,latitude,longitude').single();
  submit.disabled=false;
  if(error){feedback.textContent='Could not publish. Please try again.';console.error(error);return}
  stories.unshift(data);attachedLocation=null;document.getElementById('location-status').textContent='Location is optional and off.';document.getElementById('attach-location').textContent='◎ Attach my approximate location';render();updateStoryDots();form.reset();document.getElementById('char-count').textContent='0 characters';feedback.textContent='Your story is now public for everyone to read.';document.getElementById('feed').scrollIntoView({behavior:'smooth'});
