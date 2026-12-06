@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102d25">
+  <meta name="description" content="Tea Around the Corner — an anonymous campus confession and story wall.">
+  <title>Tea Around the Corner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://unpkg.com/globe.gl"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <script src="https://unpkg.com/topojson-client@3"></script>
+</head>
+<body>
+  <div class="campus-scene" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark">T</span><span>tea <b>around the corner</b></span></a>
+    <nav><a href="#feed">The tea</a><a href="#globe-section">Tea map</a><a href="#guidelines">Community rules</a></nav>
+    <a class="share-link" href="#share">Spill some tea <span>↗</span></a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow"><span class="pulse"></span> THE CAMPUS CONFESSION WALL</span>
+        <h1>Every campus has a story.<br><em>What's yours?</em></h1>
+        <p>A little campus tea, a big world of stories. Share something anonymously, read what others are saying, and see where the stories are coming from.</p>
+        <div class="hero-actions"><a class="primary-btn" href="#share">Share your story <span>✦</span></a><a class="text-btn" href="#feed">Read the latest ↓</a></div>
+        <div class="privacy-note"><span>◉</span> No public names. No public profiles. Just stories.</div>
+      </div>
+      <div class="hero-card">
+        <div class="card-top"><span class="mini-logo">T</span><span>TEA FROM THE QUAD</span><span class="dots">•••</span></div>
+        <div class="quote-mark">“</div>
+        <p>That one group project where one person disappears until presentation day… we all know that person. 😭</p>
+        <div class="card-bottom"><span>Anonymous student</span><span>♡ &nbsp; 24</span></div>
+        <div class="sticker">YOUR<br>TEA<br>MATTERS</div>
+      </div>
+    </section>
+
+    <section class="stats-strip">
+      <div><strong id="story-count">0</strong><span>stories on this device</span></div>
+      <div><strong>🌍</strong><span>Stories from around the world</span></div>
+      <div><strong>🫶</strong><span>Anonymous by design</span></div>
+    </section>
+
+    <section class="content-grid">
+      <section class="panel compose-panel" id="share">
+        <div class="section-kicker">YOUR TURN</div>
+        <h2>Drop the tea.</h2>
+        <p class="muted">Got a campus confession, funny moment, wholesome story or harmless bit of gossip? Let it out.</p>
+        <form id="story-form">
+          <label for="story">Your anonymous message</label>
+          <textarea id="story" maxlength="500" minlength="8" required placeholder="Okay, so you will not believe what happened on campus…"></textarea>
+          <div class="form-meta"><span>Keep it under 500 characters</span><span id="char-count">0 / 500</span></div>
+          <label for="country">Where is your tea coming from?</label>
+          <select id="country" required>
+            <option value="">Choose a country</option>
+            <option>South Africa</option><option>Nigeria</option><option>Ghana</option><option>Kenya</option><option>Zimbabwe</option><option>Botswana</option><option>Namibia</option><option>Lesotho</option><option>Eswatini</option><option>United States</option><option>United Kingdom</option><option>Canada</option><option>Australia</option><option>India</option><option>Pakistan</option><option>Germany</option><option>France</option><option>Brazil</option><option>Other</option>
+          </select>
+          <p class="location-help">Choose the country yourself. We do not track your GPS or infer your location.</p>
+          <label class="check-row"><input type="checkbox" id="agree" required><span>I agree to the <a href="#guidelines">community rules</a> and understand posts may be removed.</span></label>
+          <button class="primary-btn submit-btn" type="submit">Post anonymously <span>✦</span></button>
+          <p class="form-feedback" id="form-feedback" role="status"></p>
+        </form>
+      </section>
+
+      <section class="panel feed-panel" id="feed">
+        <div class="feed-heading"><div><div class="section-kicker">THE NOTICEBOARD</div><h2>Freshly brewed ☕</h2></div><span class="live-pill"><i></i> CAMPUS WALL</span></div>
+        <div class="feed-tools"><span id="feed-label">Latest stories</span><button id="clear-filter" class="quiet-btn" hidden>Clear filter ×</button></div>
+        <div id="story-list" class="story-list">
+          <div class="empty-state"><span>☕</span><h3>The kettle is warming up.</h3><p>Be the first to leave a story on this device.</p></div>
+        </div>
+        <p class="demo-warning">Preview mode: stories are saved only in this browser. A shared live wall needs a database and moderation service before public launch.</p>
+      </section>
+    </section>
+
+    <section class="panel globe-panel" id="globe-section">
+      <div class="globe-copy"><div class="section-kicker">THE WORLD IS LISTENING</div><h2>Where is the tea brewing?</h2><p class="muted">Explore the globe. Countries are shaded by the stories people choose to associate with them. No precise location is collected.</p><div class="map-legend"><span><i class="legend-dot one"></i> Tea shared</span><span><i class="legend-dot two"></i> More stories</span><span><i class="legend-dot three"></i> No stories yet</span></div><div class="country-count" id="country-count">No country activity yet</div></div>
+      <div class="globe-wrap"><div id="globeViz" aria-label="Interactive globe showing story origin countries"></div><div class="globe-hint">Drag to explore · scroll to zoom</div></div>
+    </section>
+
+    <section class="rules-section" id="guidelines">
+      <div class="rules-intro"><div class="section-kicker">KEEP IT KIND</div><h2>Our corner.<br><em>Our ground rules.</em></h2><p>Anonymous does not mean consequence-free. Help us keep this a safe, fun space for campus communities.</p></div>
+      <div class="rules-list">
+        <article><b>01</b><div><h3>Protect people's privacy</h3><p>No full names, phone numbers, student numbers, addresses, private screenshots or identifying details.</p></div></article>
+        <article><b>02</b><div><h3>No bullying or harassment</h3><p>No threats, hate speech, targeted humiliation, stalking, doxxing or discrimination.</p></div></article>
+        <article><b>03</b><div><h3>Keep allegations out</h3><p>Do not post unverified accusations about identifiable people, staff, students or organisations.</p></div></article>
+        <article><b>04</b><div><h3>Keep it lawful and appropriate</h3><p>No sexual content involving minors, illegal content, scams, spam or encouragement of harm.</p></div></article>
+        <article><b>05</b><div><h3>Report, don't amplify</h3><p>If a post crosses the line, report it. Do not repost harmful content elsewhere.</p></div></article>
+      </div>
+    </section>
+    <section class="footer-note"><span class="brand-mark">T</span><div><b>Tea Around the Corner</b><p>A campus-inspired space for anonymous stories. Not affiliated with any university.</p></div><div class="footer-links"><a href="#guidelines">Community rules</a><a href="privacy.html">Privacy notice</a><a href="mailto:hello@example.com">Contact</a></div></section>
+  </main>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
