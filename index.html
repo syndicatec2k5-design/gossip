@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#102d25">
-  <meta name="description" content="Tea Around the Corner — an anonymous campus confession and story wall.">
+  <meta name="description" content="Tea Around the Corner — a place to share your deepest secrets, thoughts and stories anonymously.">
   <title>Tea Around the Corner</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,30 +21,30 @@
   <header class="topbar">
     <a class="brand" href="#"><span class="brand-mark">T</span><span>tea <b>around the corner</b></span></a>
     <nav><a href="#feed">The tea</a><a href="#globe-section">Tea map</a><a href="#guidelines">Community rules</a></nav>
-    <a class="share-link" href="#share">Spill some tea <span>↗</span></a>
+    <a class="share-link" href="#share">Share a secret <span>↗</span></a>
   </header>
 
   <main>
     <section class="hero">
       <div class="hero-copy">
-        <span class="eyebrow"><span class="pulse"></span> THE CAMPUS CONFESSION WALL</span>
-        <h1>Every campus has a story.<br><em>What's yours?</em></h1>
-        <p>A little campus tea, a big world of stories. Share anonymously and your story appears on the public wall immediately.</p>
-        <div class="hero-actions"><a class="primary-btn" href="#share">Share your story <span>✦</span></a><a class="text-btn" href="#feed">Read the latest ↓</a></div>
+        <span class="eyebrow"><span class="pulse"></span> A LITTLE SPACE TO LET IT OUT</span>
+        <h1>Everyone has a story.<br><em>What's yours?</em></h1>
+        <p>Got a secret you have been keeping? A confession, a thought, or a story you cannot tell anyone? Let it out anonymously. No names, no judgement — just your words.</p>
+        <div class="hero-actions"><a class="primary-btn" href="#share">Share your secret <span>✦</span></a><a class="text-btn" href="#feed">Read the latest ↓</a></div>
         <div class="privacy-note"><span>◉</span> No public profiles. Stories appear instantly.</div>
       </div>
       <div class="hero-card">
-        <div class="card-top"><span class="mini-logo">T</span><span>TEA FROM THE QUAD</span><span class="dots">•••</span></div>
+        <div class="card-top"><span class="mini-logo">T</span><span>A SECRET SHARED HERE</span><span class="dots">•••</span></div>
         <div class="quote-mark">“</div>
-        <p>That one group project where one person disappears until presentation day… we all know that person. 😭</p>
-        <div class="card-bottom"><span>Anonymous student</span><span>♡ &nbsp; 24</span></div>
-        <div class="sticker">YOUR<br>TEA<br>MATTERS</div>
+        <p>I have been keeping this to myself for so long. It feels good to finally let it out. 🤫</p>
+        <div class="card-bottom"><span>Just someone, somewhere</span><span>♡ &nbsp; 24</span></div>
+        <div class="sticker">YOUR<br>STORY<br>MATTERS</div>
       </div>
     </section>
 
     <section class="stats-strip">
       <div><strong id="story-count">0</strong><span>public stories</span></div>
-      <div><strong>🌍</strong><span>Stories from around the world</span></div>
+      <div><strong>🌍</strong><span>A place for everyone</span></div>
       <div><strong>🫶</strong><span>Anonymous by design</span></div>
     </section>
 
@@ -52,10 +52,10 @@
       <section class="panel compose-panel" id="share">
         <div class="section-kicker">YOUR TURN</div>
         <h2>Drop the tea.</h2>
-        <p class="muted">Got a campus confession, funny moment, wholesome story or harmless bit of gossip? Let it out.</p>
+        <p class="muted">Share your deepest secret, a confession, a funny moment, a happy memory or something you just need to get off your chest. Everyone is welcome.</p>
         <form id="story-form">
           <label for="story">Your anonymous message</label>
-          <textarea id="story" required placeholder="Okay, so you will not believe what happened on campus…"></textarea>
+          <textarea id="story" required placeholder="I have never told anyone this, but…"></textarea>
           <div class="form-meta"><span>Share respectfully. Do not post private information.</span><span id="char-count">0 characters</span></div>
           <div class="location-control"><button class="location-btn" type="button" id="attach-location">◎ Attach my approximate location</button><span id="location-status" aria-live="polite">Location is optional and off.</span><p class="location-help">Your browser asks permission first. Coordinates are rounded to protect your privacy. You can post without location.</p></div>
           <label class="check-row"><input type="checkbox" id="agree" required><span>I agree to the <a href="#guidelines">community rules</a>.</span></label>
@@ -66,10 +66,10 @@
       </section>
 
       <section class="panel feed-panel" id="feed">
-        <div class="feed-heading"><div><div class="section-kicker">THE NOTICEBOARD</div><h2>Freshly brewed ☕</h2></div><span class="live-pill"><i></i> PUBLIC WALL</span></div>
+        <div class="feed-heading"><div><div class="section-kicker">THE CONFESSION WALL</div><h2>Secrets & stories ☕</h2></div><span class="live-pill"><i></i> PUBLIC WALL</span></div>
         <div class="feed-tools"><span id="feed-label">Latest public stories</span><button id="clear-filter" class="quiet-btn" hidden>Clear filter ×</button></div>
         <div id="story-list" class="story-list">
-          <div class="empty-state"><span>☕</span><h3>The kettle is warming up.</h3><p>Be the first to leave a story on this device.</p></div>
+          <div class="empty-state"><span>☕</span><h3>Your corner is waiting.</h3><p>Be the first to leave a story on this device.</p></div>
         </div>
         <p class="demo-warning">Preview mode: stories are saved only in this browser. A shared live wall needs a database and moderation service before public launch.</p>
       </section>
@@ -90,7 +90,7 @@
         <article><b>05</b><div><h3>Report, don't amplify</h3><p>If a post crosses the line, report it. Do not repost harmful content elsewhere.</p></div></article>
       </div>
     </section>
-    <section class="footer-note"><span class="brand-mark">T</span><div><b>Tea Around the Corner</b><p>An open public wall for anonymous stories. Not affiliated with any university.</p></div><div class="footer-links"><a href="#guidelines">Community rules</a><a href="privacy.html">Privacy notice</a><a href="terms.html">Terms of use</a><a href="#guidelines">Contact details before launch</a></div></section>
+    <section class="footer-note"><span class="brand-mark">T</span><div><b>Tea Around the Corner</b><p>A little corner of the internet where anyone can share anonymously. No campus or membership needed.</p></div><div class="footer-links"><a href="#guidelines">Community rules</a><a href="privacy.html">Privacy notice</a><a href="terms.html">Terms of use</a><a href="#guidelines">Contact details before launch</a></div></section>
   </main>
   <div class="toast" id="toast" role="status"></div>
   <script src="app.js"></script>
