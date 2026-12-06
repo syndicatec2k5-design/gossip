@@ -64,7 +64,7 @@ form.addEventListener('submit',async e=>{
  const {data,error}=await client.from('stories').insert({body,category:composeCategory,client_token:clientId,latitude:attachedLocation?attachedLocation.latitude:null,longitude:attachedLocation?attachedLocation.longitude:null}).select('id,body,category,created_at,latitude,longitude').single();
  submit.disabled=false;
  if(error){feedback.textContent='Could not publish. Please try again.';console.error(error);return}
- stories.unshift(data);attachedLocation=null;document.getElementById('location-status').textContent='Location is optional and off.';document.getElementById('attach-location').textContent='◎ Attach my approximate location';render();updateStoryDots();form.reset();document.getElementById('char-count').textContent='0 characters';feedback.textContent='Your story is now public for everyone to read.';const feedTarget=document.getElementById('feed');if(feedTarget)feedTarget.scrollIntoView({behavior:'smooth'});else window.location.href='index.html#feed';
+ stories.unshift(data);attachedLocation=null;document.getElementById('location-status').textContent='Location is optional and off.';document.getElementById('attach-location').textContent='◎ Attach my approximate location';render();updateStoryDots();form.reset();document.getElementById('char-count').textContent='0 characters';feedback.textContent='Your story is now public for everyone to read.';/* Keep the viewport fixed; the public wall scrolls independently. */
 });
 }
 
