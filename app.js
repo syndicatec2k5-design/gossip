@@ -3,7 +3,7 @@ const cfg=window.TEA_CONFIG||{};
 const client=(window.supabase&&cfg.url&&cfg.anonKey&&!cfg.anonKey.includes('PASTE_'))?window.supabase.createClient(cfg.url,cfg.anonKey):null;
 const form=document.getElementById('story-form'),storyInput=document.getElementById('story');
 const list=document.getElementById('story-list'),count=document.getElementById('story-count'),feedback=document.getElementById('form-feedback');
-let stories=[];let attachedLocation=null;let selectedArea=null;let mapProjection=null;
+let stories=[];let attachedLocation=null;let selectedArea=null;let mapProjection=null;let ratingStats={};let myRatings={};
 const clientIdKey='tea-client-id-v1';
 let clientId=localStorage.getItem(clientIdKey);
 if(!clientId){clientId=crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random();localStorage.setItem(clientIdKey,clientId)}
@@ -14,20 +14,34 @@ function renderHeroChat(){
  if(!stories.length){panel.innerHTML='<div class="chat-empty">💬<br>Waiting for the first story…</div>';return}
  panel.innerHTML=stories.slice(0,12).map((s,i)=>'<article class="chat-message '+(i===0?'chat-message-new':'')+'"><span class="chat-avatar">'+(i%2?'💜':'💗')+'</span><div class="chat-message-content"><div class="chat-message-meta"><b>Anonymous</b><time>'+safeText(new Date(s.created_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}))+'</time></div><p>'+safeText(s.body)+'</p></div></article>').join('');
 }
+function starsMarkup(s){
+ const stats=ratingStats[s.id]||{sum:0,count:0};const avg=stats.count?stats.sum/stats.count:0;const mine=myRatings[s.id]||0;
+ return '<div class="story-rating"><div class="rating-stars" role="group" aria-label="Rate this story">'+[1,2,3,4,5].map(n=>'<button type="button" class="rating-star '+(n<=mine?'selected':'')+'" data-action="rate" data-id="'+s.id+'" data-rating="'+n+'" aria-label="Rate '+n+' out of 5 stars" title="Rate '+n+' out of 5">★</button>').join('')+'</div><span class="rating-summary">'+(stats.count?avg.toFixed(1)+' / 5 · '+stats.count+' '+(stats.count===1?'rating':'ratings'):'Be the first to rate')+'</span></div>';
+}
+function renderTrending(){
+ const target=document.getElementById('trending-list');if(!target)return;
+ const top=stories.filter(s=>(ratingStats[s.id]||{}).count>0).sort((a,b)=>{const x=ratingStats[a.id],y=ratingStats[b.id];return (y.sum/y.count)-(x.sum/x.count)||y.count-x.count}).slice(0,5);
+ if(!top.length){target.innerHTML='<p class="trending-empty">No ratings yet. Be the first to give a story some stars!</p>';return}
+ target.innerHTML=top.map((s,i)=>'<article class="trending-story"><span class="trending-rank">#'+(i+1)+'</span><div class="trending-story-copy"><p>'+safeText(s.body)+'</p><span>Anonymous · '+(ratingStats[s.id].sum/ratingStats[s.id].count).toFixed(1)+' ★ · '+ratingStats[s.id].count+' ratings</span></div></article>').join('');
+}
 function render(){
  count.textContent=stories.length;
- renderHeroChat();
+ renderHeroChat();renderTrending();
  const visible=selectedArea?stories.filter(s=>s.latitude!=null&&s.longitude!=null&&distanceKm(Number(s.latitude),Number(s.longitude),selectedArea.lat,selectedArea.lon)<=20):stories;
  document.getElementById('feed-label').textContent=selectedArea?'Stories within about 20 km of this map point':'Latest public stories';
  document.getElementById('clear-filter').hidden=!selectedArea;
  if(!visible.length){list.innerHTML='<div class="empty-state"><span>💌</span><h3>The kettle is warming up.</h3><p>Be the first to share some tea with everyone.</p></div>';return}
- list.innerHTML=visible.map((s,i)=>'<article class="story-card"><div class="story-card-top"><span class="story-mini-logo">T</span><span class="story-card-label">A SECRET SHARED HERE</span><span class="story-card-dots">•••</span></div><div class="story-quote-mark">“</div><div class="story-card-body"><p class="story-text">'+safeText(s.body)+'</p></div><div class="story-card-footer"><span>Just someone, somewhere · '+safeText(niceDate(s.created_at))+'</span><span class="story-public-tag">✦ PUBLIC</span></div><div class="story-actions"><button data-action="report" data-id="'+s.id+'">⚑ Report</button><button data-action="copy" data-id="'+s.id+'">↗ Share</button></div><span class="story-matters-sticker">YOUR<br>STORY<br>MATTERS</span></article>').join('');
+ list.innerHTML=visible.map((s,i)=>'<article class="story-card"><div class="story-card-top"><span class="story-mini-logo">T</span><span class="story-card-label">A SECRET SHARED HERE</span><span class="story-card-dots">•••</span></div><div class="story-quote-mark">“</div><div class="story-card-body"><p class="story-text">'+safeText(s.body)+'</p></div><div class="story-card-footer"><span>Just someone, somewhere · '+safeText(niceDate(s.created_at))+'</span><span class="story-public-tag">✦ PUBLIC</span></div>'+starsMarkup(s)+'<div class="story-actions"><button data-action="report" data-id="'+s.id+'">⚑ Report</button><button data-action="copy" data-id="'+s.id+'">↗ Share</button></div><span class="story-matters-sticker">YOUR<br>STORY<br>MATTERS</span></article>').join('');
 }
 async function loadStories(){
  if(!client){document.querySelector('.demo-warning').textContent='Connect Supabase to make the public wall shared across devices. See README.md for setup.';stories=[];render();return}
  const {data,error}=await client.from('stories').select('id,body,created_at,latitude,longitude').order('created_at',{ascending:false}).limit(200);
  if(error){feedback.textContent='Could not load the public wall. Check the database setup.';console.error(error);return}
- stories=data||[];document.querySelector('.demo-warning').textContent='Posts appear publicly as soon as they are submitted. Use Report if you see harmful or private information.';render();updateStoryDots();
+ stories=data||[];
+ const ratingResult=await client.from('story_ratings').select('story_id,client_token,rating');
+ if(ratingResult.error){feedback.textContent='Stories loaded, but ratings need the database update in supabase-schema.sql.';console.error(ratingResult.error);ratingStats={};myRatings={}}
+ else{ratingStats={};myRatings={};(ratingResult.data||[]).forEach(row=>{if(!ratingStats[row.story_id])ratingStats[row.story_id]={sum:0,count:0};ratingStats[row.story_id].sum+=Number(row.rating);ratingStats[row.story_id].count++;if(row.client_token===clientId)myRatings[row.story_id]=Number(row.rating)})}
+ document.querySelector('.demo-warning').textContent='Posts appear publicly as soon as they are submitted. Use Report if you see harmful or private information.';render();updateStoryDots();
 }
 storyInput.addEventListener('input',()=>document.getElementById('char-count').textContent=storyInput.value.length+' characters');
 form.addEventListener('submit',async e=>{
@@ -42,6 +56,15 @@ form.addEventListener('submit',async e=>{
 });
 list.addEventListener('click',async e=>{
  const b=e.target.closest('button[data-action]');if(!b)return;const s=stories.find(x=>x.id===b.dataset.id);if(!s)return;
+ if(b.dataset.action==='rate'){
+  if(!client){toast('Ratings need the shared database');return}
+  const value=Number(b.dataset.rating);
+  b.disabled=true;
+  const {error}=await client.from('story_ratings').upsert({story_id:s.id,client_token:clientId,rating:value},{onConflict:'story_id,client_token'});
+  b.disabled=false;
+  if(error){toast('Could not save your rating. Check the database setup.');console.error(error);return}
+  myRatings[s.id]=value;await loadStories();toast('Your '+value+'-star rating was saved.');
+ }
  if(b.dataset.action==='report'){
   if(!client){toast('Reporting needs the shared database');return}
   const reason=prompt('Why are you reporting this story? (privacy, harassment, hate, spam, other)');if(!reason)return;
