@@ -81,3 +81,12 @@ begin
  return deleted_count;
 end;
 $$;
+
+
+-- Optional GPS story map: only rounded approximate coordinates are stored.
+alter table public.stories add column if not exists latitude double precision;
+alter table public.stories add column if not exists longitude double precision;
+alter table public.stories drop constraint if exists stories_latitude_range;
+alter table public.stories drop constraint if exists stories_longitude_range;
+alter table public.stories add constraint stories_latitude_range check (latitude is null or latitude between -90 and 90);
+alter table public.stories add constraint stories_longitude_range check (longitude is null or longitude between -180 and 180);
