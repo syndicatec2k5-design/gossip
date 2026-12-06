@@ -9,4 +9,4 @@ alter table public.stories
 
 alter table public.stories
   add constraint stories_category_check
-  check (category in ('Work','Family','Trip','School','Sports','Gambling','Dreams','Other'));
+  check (category in ('Work','Family','Trip','School','Sports','Gambling','Dreams','Love & Dating','Friendship','Money','Funny Moments','Food','Nightlife','Neighbours','Technology','Entertainment','Personal Growth','Confessions','Other'));
