@@ -142,3 +142,22 @@ create policy "Public can read story ratings" on public.story_ratings for select
 create policy "Visitors can rate stories" on public.story_ratings for insert to anon, authenticated with check (exists(select 1 from public.stories s where s.id=story_id));
 create policy "Visitors can update their story rating" on public.story_ratings for update to anon, authenticated using (true) with check (exists(select 1 from public.stories s where s.id=story_id));
 grant select,insert,update on public.story_ratings to anon,authenticated;
+
+
+-- Anonymous public comments on each story.
+create table if not exists public.story_comments (
+ id uuid primary key default gen_random_uuid(),
+ story_id uuid not null references public.stories(id) on delete cascade,
+ client_token text not null,
+ body text not null check (char_length(body) between 1 and 500),
+ created_at timestamptz not null default now()
+);
+alter table public.story_comments enable row level security;
+drop policy if exists "Public can read story comments" on public.story_comments;
+drop policy if exists "Visitors can add story comments" on public.story_comments;
+create policy "Public can read story comments" on public.story_comments for select to anon, authenticated using (true);
+create policy "Visitors can add story comments" on public.story_comments for insert to anon, authenticated with check (char_length(body) between 1 and 500 and exists(select 1 from public.stories s where s.id=story_id));
+grant select,insert on public.story_comments to anon,authenticated;
+do $$ begin
+ if not exists(select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='story_comments') then alter publication supabase_realtime add table public.story_comments; end if;
+end $$;
