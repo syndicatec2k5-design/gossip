@@ -1,4 +1,18 @@
--- Tea Around the Corner: instant-public-post migration + fresh setup
+-- TEA AROUND THE CORNER — PUBLIC STORIES DATABASE
+-- Copy this entire file into Supabase → SQL Editor → New query, then click Run.
+--
+-- IMPORTANT:
+-- This script changes database access policies and removes the old posting throttle.
+-- Supabase may show a "Potential issue detected" warning because of DROP POLICY,
+-- DROP TRIGGER and ALTER TABLE statements. These remove old rules/constraints;
+-- they do not drop the stories table or delete all existing stories.
+-- Existing pending stories are changed to approved so they appear on the public wall.
+--
+-- New stories publish immediately. Visitors do not select a country.
+-- Country is optional legacy data and is not required for new posts.
+-- Anyone can read and submit stories. Reports remain available to moderators.
+-- Public posting can attract abuse; keep a way to remove harmful content.
+
 -- Run in Supabase SQL Editor. Posts publish immediately; no country field or moderator approval.
 create extension if not exists pgcrypto;
 
