@@ -1,49 +1,90 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#24152f"><meta name="description" content="Midnight Stories — anonymous stories and confessions.">
-<title>Midnight Stories</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102d25">
+  <meta name="description" content="Tea Around the Corner — a place to share your deepest secrets, thoughts and stories anonymously.">
+  <title>Tea Around the Corner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
 </head>
-<body class="midnight-app">
-<header class="topbar midnight-topbar">
-<a class="brand" href="index.html"><span class="brand-mark">🌙</span><span>midnight <b>stories</b></span></a>
-<nav><a href="#wall">The confession wall</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></nav>
-<span class="anonymous-note">● ANONYMOUS COMMUNITY</span>
-</header>
-<main class="midnight-layout">
-<section class="write-dock" aria-label="Write an anonymous story">
-<div class="write-dock-heading"><div><span class="section-kicker">YOUR SPACE. YOUR WORDS.</span><h1>Share something tonight.</h1></div><span class="write-moon">✦ 🌙 ✦</span></div>
-<form id="story-form" class="quick-write-form">
-<div class="write-controls">
-<label class="sr-only" for="story">Write your anonymous story</label>
-<textarea id="story" required maxlength="5000" placeholder="Type your anonymous confession or story here…"></textarea>
-<button class="primary-btn submit-btn" type="submit">Post anonymously ↗</button>
-</div>
-<div class="write-bottom">
-<div class="category-bar compose-category-bar" id="compose-category" role="group" aria-label="Choose a category">
-<button type="button" class="category-chip active" data-category="Work">💼 Work</button><button type="button" class="category-chip" data-category="Family">🏡 Family</button><button type="button" class="category-chip" data-category="Trip">✈️ Trip</button><button type="button" class="category-chip" data-category="School">🎓 School</button><button type="button" class="category-chip" data-category="Sports">⚽ Sports</button><button type="button" class="category-chip" data-category="Gambling">🎲 Gambling</button><button type="button" class="category-chip" data-category="Dreams">🌙 Dreams</button><button type="button" class="category-chip" data-category="Other">✨ Other</button>
-</div>
-<input type="hidden" id="story-category" value="Work">
-<div class="write-options"><span id="char-count">0 characters</span><button class="location-btn" type="button" id="attach-location">◎ Add approximate location (optional)</button><span id="location-status">Location off</span><label class="check-row"><input type="checkbox" id="agree" required><span>I agree to the <a href="terms.html">community rules</a>.</span></label></div>
-</div>
-<p class="form-feedback" id="form-feedback" role="status"></p>
-</form>
-</section>
-<section class="panel feed-panel midnight-wall" id="wall">
-<div class="feed-heading"><div><div class="section-kicker">THE CONFESSION WALL</div><h2>Midnight Stories 🌙</h2><p class="wall-subtitle">Real thoughts. Anonymous voices. Read at your own pace.</p></div><span class="live-pill"><i></i> PUBLIC WALL</span></div>
-<div class="category-filter-wrap"><div class="category-filter-title">Explore stories</div><div class="category-bar" id="category-filter" role="group" aria-label="Filter stories by category">
-<button type="button" class="category-chip active" data-category="All">All stories</button><button type="button" class="category-chip" data-category="Work">Work</button><button type="button" class="category-chip" data-category="Family">Family</button><button type="button" class="category-chip" data-category="Trip">Trip</button><button type="button" class="category-chip" data-category="School">School</button><button type="button" class="category-chip" data-category="Sports">Sports</button><button type="button" class="category-chip" data-category="Gambling">Gambling</button><button type="button" class="category-chip" data-category="Dreams">Dreams</button><button type="button" class="category-chip" data-category="Other">Other</button>
-</div></div>
-<div class="feed-tools"><span id="feed-label">Latest anonymous stories</span><span id="story-count">0 public stories</span><button id="clear-filter" class="quiet-btn" hidden>Clear filter ×</button></div>
-<div id="story-list" class="story-list"><div class="empty-state"><span>🌙</span><h3>The wall is waiting.</h3><p>Be the first to share a story.</p></div></div>
-<p class="demo-warning">Keep it respectful. Never share names, private details or identifying information.</p>
-</section>
-</main>
-<div class="toast" id="toast" role="status"></div>
-<script src="app.js"></script>
-</body></html>
+<body>
+  <div class="campus-scene" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark">T</span><span>tea <b>around the corner</b></span></a>
+    <nav><a href="#feed">The tea</a><a href="#globe-section">Tea map</a><a href="#guidelines">Community rules</a><a href="share.html">Share a story</a></nav>
+    <a class="share-link" href="share.html">Share a secret <span>↗</span></a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow"><span class="pulse"></span> A LITTLE SPACE TO LET IT OUT</span>
+        <h1>Everyone has a story.<br><em>What's yours?</em></h1>
+        <p>Share the good times, funny moments, happy memories, kind words, little wins, or a secret you need to get off your chest. This is a place for everyone to connect through stories — anonymously and without judgement.</p>
+        <div class="hero-actions"><a class="primary-btn" href="share.html">Share your secret <span>✦</span></a><a class="text-btn" href="#feed">Read the latest ↓</a></div>
+        <div class="privacy-note"><span>◉</span> No public profiles. Stories appear instantly.</div>
+      </div>
+      <div class="hero-card live-chat-card">
+        <div class="chat-window-top"><span class="mini-logo">T</span><span><b>TEA AROUND THE CORNER</b><small>Live anonymous messages</small></span><span class="chat-live"><i></i> LIVE</span></div>
+        <div class="chat-stream" id="hero-live-chat" aria-live="polite"><div class="chat-empty">💬<br>Waiting for the first story…</div></div>
+        <div class="chat-window-bottom"><span>Anonymous stories from everywhere</span><span>✦</span></div>
+      </div>
+    </section>
+
+    <section class="stats-strip">
+      <div><strong id="story-count">0</strong><span>public stories</span></div>
+      <div><strong>🌍</strong><span>A place for everyone</span></div>
+      <div><strong>🫶</strong><span>Anonymous by design</span></div>
+    </section>
+
+    <section class="panel trending-panel" id="trending">
+      <div class="trending-heading"><div><div class="section-kicker">COMMUNITY FAVOURITES</div><h2>Trending stories <span>✦</span></h2><p>Stories readers are rating highest right now.</p></div><span class="trending-badge">TOP RATED</span></div>
+      <div id="trending-list" class="trending-list"><p class="trending-empty">Loading community favourites…</p></div>
+    </section>
+
+    <section class="content-grid">
+      <section class="panel feed-panel" id="feed">
+        <div class="feed-heading"><div><div class="section-kicker">MIDNIGHT STORIES</div><h2>Midnight Stories 🌙</h2></div><span class="live-pill"><i></i> PUBLIC WALL</span></div>
+        <div class="wall-decorations" aria-hidden="true"><div class="wall-cup"><span>☕</span><small>fresh tea</small></div><div class="wall-fly"><span class="fly-bug">🪰</span><span class="fly-bubble">Let me tell you something…</span></div></div>
+        <div class="category-filter-wrap"><div class="category-filter-title">Browse stories by category</div><div class="category-bar" id="category-filter" role="group" aria-label="Filter stories by category"><button type="button" class="category-chip active" data-category="All">All</button><button type="button" class="category-chip" data-category="Work">💼 Work</button><button type="button" class="category-chip" data-category="Family">🏡 Family</button><button type="button" class="category-chip" data-category="Trip">✈️ Trip</button><button type="button" class="category-chip" data-category="School">🎓 School</button><button type="button" class="category-chip" data-category="Sports">⚽ Sports</button><button type="button" class="category-chip" data-category="Gambling">🎲 Gambling</button><button type="button" class="category-chip" data-category="Dreams">🌙 Dreams</button><button type="button" class="category-chip" data-category="Other">✨ Other</button></div></div><div class="feed-tools"><span id="feed-label">Latest public stories</span><button id="clear-filter" class="quiet-btn" hidden>Clear map filter ×</button></div>
+        <div id="story-list" class="story-list">
+          <div class="empty-state"><span>☕</span><h3>Your corner is waiting.</h3><p>Be the first to leave a story on this device.</p></div>
+        </div>
+        <p class="demo-warning">Preview mode: stories are saved only in this browser. A shared live wall needs a database and moderation service before public launch.</p>
+      </section>
+    </section>
+
+    <section class="panel globe-panel" id="globe-section">
+      <div class="globe-copy"><div class="section-kicker">THE WORLD IS LISTENING</div><h2>Tea is travelling everywhere.</h2><p class="muted">Each glowing blue dot represents a story shared with approximate location. Tap a dot to read stories from that area.</p><div class="map-legend"><span><i class="legend-dot one"></i> Story location · tap to explore</span></div><div class="country-count" id="map-status">No location-tagged stories yet</div></div>
+      <div class="globe-wrap map-wrap"><svg id="worldMap" role="img" aria-label="Dark world map showing approximate story locations. Select a dot to read stories from that area."></svg><div class="globe-hint">Global activity illustration · not live user tracking</div></div>
+    </section>
+
+    <section class="rules-section" id="guidelines">
+      <div class="rules-intro"><div class="section-kicker">KEEP IT KIND</div><h2>Our corner.<br><em>Our ground rules.</em></h2><p>Tea Around the Corner is for good times, uplifting stories, funny moments and respectful confessions. Help keep it welcoming for everyone.</p></div>
+      <div class="rules-list">
+        <article><b>01</b><div><h3>Celebrate the good times</h3><p>Share happy memories, funny moments, achievements, celebrations, encouragement and stories that bring people together.</p></div></article>
+        <article><b>02</b><div><h3>Protect people's privacy</h3><p>No full names, phone numbers, student numbers, addresses, private screenshots or identifying details.</p></div></article>
+        <article><b>03</b><div><h3>No bullying or harassment</h3><p>No threats, hate speech, targeted humiliation, stalking, doxxing or discrimination.</p></div></article>
+        <article><b>04</b><div><h3>No harmful accusations</h3><p>Do not post unverified accusations about identifiable people, staff, students or organisations.</p></div></article>
+        <article><b>05</b><div><h3>Keep it lawful and appropriate</h3><p>No sexual content involving minors, illegal content, scams, spam or encouragement of harm.</p></div></article>
+        <article><b>06</b><div><h3>Harmful content will be removed</h3><p>Posts involving bullying, hate, threats, harassment, doxxing, private information, unlawful content or targeted humiliation are not allowed. When identified or reported, this content will be reviewed and removed. Repeat abuse may lead to posting restrictions.</p></div></article>
+        <article><b>07</b><div><h3>Report, don't amplify</h3><p>Use the Report button if something breaks these rules. Do not share harmful posts elsewhere. Reports are reviewed; a post may remain visible while a review is pending.</p></div></article>
+      </div>
+    </section>
+    <section class="footer-note"><span class="brand-mark">T</span><div><b>Tea Around the Corner</b><p>A little corner of the internet where anyone can share anonymously. No campus or membership needed.</p></div><div class="footer-links"><a href="#guidelines">Community rules</a><a href="privacy.html">Privacy notice</a><a href="terms.html">Terms of use</a><a href="#guidelines">Contact details before launch</a></div></section>
+  </main>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
+  <script src="app.js"></script>
+</body>
+</html>
