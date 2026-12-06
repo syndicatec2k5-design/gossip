@@ -31,11 +31,11 @@ function renderTrending(){
  target.innerHTML=top.map((s,i)=>'<article class="trending-story"><span class="trending-rank">#'+(i+1)+'</span><div class="trending-story-copy"><p>'+safeText(s.body)+'</p><span>Anonymous · '+(ratingStats[s.id].sum/ratingStats[s.id].count).toFixed(1)+' ★ · '+ratingStats[s.id].count+' ratings</span></div></article>').join('');
 }
 function render(){
- count.textContent=stories.length;
+ if(count)count.textContent=stories.length;
  renderHeroChat();renderTrending();
  const visible=selectedArea?stories.filter(s=>s.latitude!=null&&s.longitude!=null&&distanceKm(Number(s.latitude),Number(s.longitude),selectedArea.lat,selectedArea.lon)<=20):stories;
- document.getElementById('feed-label').textContent=selectedArea?'Stories within about 20 km of this map point':'Latest public stories';
- document.getElementById('clear-filter').hidden=!selectedArea;
+ const feedLabel=document.getElementById('feed-label'),clearFilter=document.getElementById('clear-filter');if(feedLabel)feedLabel.textContent=selectedArea?'Stories within about 20 km of this map point':'Latest public stories';if(clearFilter)clearFilter.hidden=!selectedArea;
+ if(!list)return;
  if(!visible.length){list.innerHTML='<div class="empty-state"><span>💌</span><h3>The kettle is warming up.</h3><p>Be the first to share some tea with everyone.</p></div>';return}
  list.innerHTML=visible.map((s,i)=>'<article class="story-card"><div class="story-card-top"><span class="story-mini-logo">T</span><span class="story-card-label">A SECRET SHARED HERE</span><span class="story-card-dots">•••</span></div><div class="story-quote-mark">“</div><div class="story-card-body"><p class="story-text">'+safeText(s.body)+'</p></div><div class="story-card-footer"><span>Just someone, somewhere · '+safeText(niceDate(s.created_at))+'</span><span class="story-public-tag">✦ PUBLIC</span></div>'+starsMarkup(s)+commentsMarkup(s)+'<div class="story-actions"><button data-action="report" data-id="'+s.id+'">⚑ Report</button><button data-action="copy" data-id="'+s.id+'">↗ Share</button></div><span class="story-matters-sticker">YOUR<br>STORY<br>MATTERS</span></article>').join('');
 }
@@ -50,6 +50,7 @@ async function loadStories(){
  storyComments={};if(!commentResult.error)(commentResult.data||[]).forEach(c=>{(storyComments[c.story_id]||(storyComments[c.story_id]=[])).push(c)});else console.error(commentResult.error);
  document.querySelector('.demo-warning').textContent='Posts appear publicly as soon as they are submitted. Use Report if you see harmful or private information.';render();updateStoryDots();
 }
+if(storyInput&&form){
 storyInput.addEventListener('input',()=>document.getElementById('char-count').textContent=storyInput.value.length+' characters');
 form.addEventListener('submit',async e=>{
  e.preventDefault();const body=storyInput.value.trim();
@@ -61,8 +62,9 @@ form.addEventListener('submit',async e=>{
  if(error){feedback.textContent='Could not publish. Please try again.';console.error(error);return}
  stories.unshift(data);attachedLocation=null;document.getElementById('location-status').textContent='Location is optional and off.';document.getElementById('attach-location').textContent='◎ Attach my approximate location';render();updateStoryDots();form.reset();document.getElementById('char-count').textContent='0 characters';feedback.textContent='Your story is now public for everyone to read.';document.getElementById('feed').scrollIntoView({behavior:'smooth'});
 });
+}
 
-list.addEventListener('submit',async e=>{
+if(list)list.addEventListener('submit',async e=>{
  const form=e.target.closest('.comment-form');if(!form)return;e.preventDefault();
  if(!client){toast('Comments need the shared database');return}
  const input=form.elements.comment;const body=input.value.trim();if(!body)return;
@@ -72,7 +74,7 @@ list.addEventListener('submit',async e=>{
  (storyComments[data.story_id]||(storyComments[data.story_id]=[])).push(data);render();toast('Comment posted.');
 });
 
-list.addEventListener('click',async e=>{
+if(list)list.addEventListener('click',async e=>{
  const b=e.target.closest('button[data-action]');if(!b)return;const s=stories.find(x=>x.id===b.dataset.id);if(!s)return;
  if(b.dataset.action==='toggle-comments'){const panel=document.getElementById('comments-'+s.id);if(panel)panel.classList.toggle('comments-open');return}
  if(b.dataset.action==='rate'){
@@ -110,7 +112,7 @@ document.getElementById('attach-location').addEventListener('click',()=>{
 });
 document.getElementById('clear-filter').addEventListener('click',()=>{selectedArea=null;render()});
 function updateStoryDots(){
- if(!mapProjection||!mapSvg)return;
+ if(!mapProjection||!mapSvg||!mapSvg.node()||!document.getElementById('map-status'))return;
  const located=stories.filter(s=>s.latitude!==null&&s.latitude!==undefined&&s.longitude!==null&&s.longitude!==undefined);
  document.getElementById('map-status').textContent=located.length+' location-tagged '+(located.length===1?'story':'stories')+' · tap a blue dot';
  const dots=mapSvg.selectAll('circle.story-dot').data(located,s=>s.id);dots.exit().remove();
@@ -120,6 +122,7 @@ function updateStoryDots(){
   .append('title').text('Tap to read stories from this area');
 }
 async function drawWorldMap(){
+ if(!document.getElementById('worldMap'))return;
  const svg=d3.select('#worldMap');if(!window.d3||!window.topojson){svg.html('<text x="50%" y="50%" fill="#aab6c7" text-anchor="middle">Map could not load</text>');return}
  try{
   const w=760,h=360;svg.attr('viewBox','0 0 '+w+' '+h).attr('preserveAspectRatio','xMidYMid meet');
@@ -132,5 +135,5 @@ async function drawWorldMap(){
   updateStoryDots();
  }catch(e){svg.html('<text x="50%" y="50%" fill="#aab6c7" text-anchor="middle">Map unavailable</text>')}
 }
-render();drawWorldMap();loadStories();
+render();if(document.getElementById('worldMap'))drawWorldMap();loadStories();
 if(client){client.channel('public-stories').on('postgres_changes',{event:'*',schema:'public',table:'stories'},loadStories).on('postgres_changes',{event:'*',schema:'public',table:'story_comments'},loadStories).subscribe()}
