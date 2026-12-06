@@ -40,15 +40,15 @@ function render(){
  list.innerHTML=visible.map((s,i)=>'<article class="story-card"><div class="story-card-top"><span class="story-mini-logo">T</span><span class="story-card-label">'+safeText(s.category||'Other').toUpperCase()+'</span><span class="story-card-dots">•••</span></div><div class="story-quote-mark">“</div><div class="story-card-body"><p class="story-text">'+safeText(s.body)+'</p></div><div class="story-card-footer"><span>Just someone, somewhere · '+safeText(niceDate(s.created_at))+'</span><span class="story-public-tag">✦ PUBLIC</span></div>'+starsMarkup(s)+commentsMarkup(s)+'<div class="story-actions"><button data-action="report" data-id="'+s.id+'">⚑ Report</button><button data-action="copy" data-id="'+s.id+'">↗ Share</button></div><span class="story-matters-sticker">YOUR<br>STORY<br>MATTERS</span></article>').join('');
 }
 async function loadStories(){
- if(!client){document.querySelector('.demo-warning').textContent='Connect Supabase to make the public wall shared across devices. See README.md for setup.';stories=[];render();return}
+ if(!client){const warning=document.querySelector('.demo-warning');if(warning)warning.textContent='Connect Supabase to make the public wall shared across devices. See README.md for setup.';stories=[];render();return}
  const {data,error}=await client.from('stories').select('id,body,category,created_at,latitude,longitude').order('created_at',{ascending:false}).limit(200);
- if(error){feedback.textContent='Could not load the public wall. Check the database setup.';console.error(error);return}
+ if(error){if(feedback)feedback.textContent='Could not load the public wall. Check the database setup.';console.error(error);return}
  stories=data||[];
  const [ratingResult,commentResult]=await Promise.all([client.from('story_ratings').select('story_id,client_token,rating'),client.from('story_comments').select('id,story_id,body,created_at').order('created_at',{ascending:true})]);
- if(ratingResult.error){feedback.textContent='Stories loaded, but ratings need the database update in supabase-schema.sql.';console.error(ratingResult.error);ratingStats={};myRatings={}}
+ if(ratingResult.error){if(feedback)feedback.textContent='Stories loaded, but ratings need the database update in supabase-schema.sql.';console.error(ratingResult.error);ratingStats={};myRatings={}}
  else{ratingStats={};myRatings={};(ratingResult.data||[]).forEach(row=>{if(!ratingStats[row.story_id])ratingStats[row.story_id]={sum:0,count:0};ratingStats[row.story_id].sum+=Number(row.rating);ratingStats[row.story_id].count++;if(row.client_token===clientId)myRatings[row.story_id]=Number(row.rating)})}
  storyComments={};if(!commentResult.error)(commentResult.data||[]).forEach(c=>{(storyComments[c.story_id]||(storyComments[c.story_id]=[])).push(c)});else console.error(commentResult.error);
- document.querySelector('.demo-warning').textContent='Posts appear publicly as soon as they are submitted. Use Report if you see harmful or private information.';render();updateStoryDots();
+ const warning=document.querySelector('.demo-warning');if(warning)warning.textContent='Posts appear publicly as soon as they are submitted. Use Report if you see harmful or private information.';render();updateStoryDots();
 }
 const composeCategoryBar=document.getElementById('compose-category');
 if(composeCategoryBar)composeCategoryBar.addEventListener('click',e=>{const b=e.target.closest('button[data-category]');if(!b)return;composeCategory=b.dataset.category;document.getElementById('story-category').value=composeCategory;composeCategoryBar.querySelectorAll('.category-chip').forEach(x=>x.classList.toggle('active',x===b));});
