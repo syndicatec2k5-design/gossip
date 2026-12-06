@@ -9,8 +9,14 @@ let clientId=localStorage.getItem(clientIdKey);
 if(!clientId){clientId=crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random();localStorage.setItem(clientIdKey,clientId)}
 function safeText(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function niceDate(v){return new Date(v).toLocaleString()}
+function renderHeroChat(){
+ const panel=document.getElementById('hero-live-chat');if(!panel)return;
+ if(!stories.length){panel.innerHTML='<div class="chat-empty">💬<br>Waiting for the first story…</div>';return}
+ panel.innerHTML=stories.slice(0,12).map((s,i)=>'<article class="chat-message '+(i===0?'chat-message-new':'')+'"><span class="chat-avatar">'+(i%2?'💜':'💗')+'</span><div class="chat-message-content"><div class="chat-message-meta"><b>Anonymous</b><time>'+safeText(new Date(s.created_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}))+'</time></div><p>'+safeText(s.body)+'</p></div></article>').join('');
+}
 function render(){
  count.textContent=stories.length;
+ renderHeroChat();
  const visible=selectedArea?stories.filter(s=>s.latitude!=null&&s.longitude!=null&&distanceKm(Number(s.latitude),Number(s.longitude),selectedArea.lat,selectedArea.lon)<=20):stories;
  document.getElementById('feed-label').textContent=selectedArea?'Stories within about 20 km of this map point':'Latest public stories';
  document.getElementById('clear-filter').hidden=!selectedArea;
