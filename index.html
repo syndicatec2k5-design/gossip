@@ -10,11 +10,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  <script src="https://unpkg.com/globe.gl"></script>
+  
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
-  <script src="https://unpkg.com/topojson-client@3"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
 </head>
 <body>
   <div class="campus-scene" aria-hidden="true"></div>
@@ -29,9 +29,9 @@
       <div class="hero-copy">
         <span class="eyebrow"><span class="pulse"></span> THE CAMPUS CONFESSION WALL</span>
         <h1>Every campus has a story.<br><em>What's yours?</em></h1>
-        <p>A little campus tea, a big world of stories. Share something anonymously, read what others are saying, and see where the stories are coming from.</p>
+        <p>A little campus tea, a big world of stories. Share anonymously and your story appears on the public wall immediately.</p>
         <div class="hero-actions"><a class="primary-btn" href="#share">Share your story <span>✦</span></a><a class="text-btn" href="#feed">Read the latest ↓</a></div>
-        <div class="privacy-note"><span>◉</span> No public names. No public profiles. Just stories.</div>
+        <div class="privacy-note"><span>◉</span> No public profiles. Stories appear instantly.</div>
       </div>
       <div class="hero-card">
         <div class="card-top"><span class="mini-logo">T</span><span>TEA FROM THE QUAD</span><span class="dots">•••</span></div>
@@ -43,7 +43,7 @@
     </section>
 
     <section class="stats-strip">
-      <div><strong id="story-count">0</strong><span>stories on this device</span></div>
+      <div><strong id="story-count">0</strong><span>public stories</span></div>
       <div><strong>🌍</strong><span>Stories from around the world</span></div>
       <div><strong>🫶</strong><span>Anonymous by design</span></div>
     </section>
@@ -70,8 +70,8 @@
       </section>
 
       <section class="panel feed-panel" id="feed">
-        <div class="feed-heading"><div><div class="section-kicker">THE NOTICEBOARD</div><h2>Freshly brewed ☕</h2></div><span class="live-pill"><i></i> CAMPUS WALL</span></div>
-        <div class="feed-tools"><span id="feed-label">Latest stories</span><button id="clear-filter" class="quiet-btn" hidden>Clear filter ×</button></div>
+        <div class="feed-heading"><div><div class="section-kicker">THE NOTICEBOARD</div><h2>Freshly brewed ☕</h2></div><span class="live-pill"><i></i> PUBLIC WALL</span></div>
+        <div class="feed-tools"><span id="feed-label">Latest public stories</span><button id="clear-filter" class="quiet-btn" hidden>Clear filter ×</button></div>
         <div id="story-list" class="story-list">
           <div class="empty-state"><span>☕</span><h3>The kettle is warming up.</h3><p>Be the first to leave a story on this device.</p></div>
         </div>
@@ -80,8 +80,8 @@
     </section>
 
     <section class="panel globe-panel" id="globe-section">
-      <div class="globe-copy"><div class="section-kicker">THE WORLD IS LISTENING</div><h2>Where is the tea brewing?</h2><p class="muted">Explore the globe. Countries are shaded by the stories people choose to associate with them. No precise location is collected.</p><div class="map-legend"><span><i class="legend-dot one"></i> Tea shared</span><span><i class="legend-dot two"></i> More stories</span><span><i class="legend-dot three"></i> No stories yet</span></div><div class="country-count" id="country-count">No country activity yet</div></div>
-      <div class="globe-wrap"><div id="globeViz" aria-label="Interactive globe showing story origin countries"></div><div class="globe-hint">Drag to explore · scroll to zoom</div></div>
+      <div class="globe-copy"><div class="section-kicker">THE WORLD IS LISTENING</div><h2>Tea is travelling everywhere.</h2><p class="muted">A live-looking world map with glowing activity points. Dots are illustrative global hotspots, not the location of individual people or posts.</p><div class="map-legend"><span><i class="legend-dot one"></i> Global community activity</span></div><div class="country-count">No GPS tracking · No country selection</div></div>
+      <div class="globe-wrap map-wrap"><svg id="worldMap" role="img" aria-label="Dark world map with glowing blue global activity dots"></svg><div class="globe-hint">Global activity illustration · not live user tracking</div></div>
     </section>
 
     <section class="rules-section" id="guidelines">
@@ -94,7 +94,7 @@
         <article><b>05</b><div><h3>Report, don't amplify</h3><p>If a post crosses the line, report it. Do not repost harmful content elsewhere.</p></div></article>
       </div>
     </section>
-    <section class="footer-note"><span class="brand-mark">T</span><div><b>Tea Around the Corner</b><p>A campus-inspired space for anonymous stories. Not affiliated with any university.</p></div><div class="footer-links"><a href="#guidelines">Community rules</a><a href="privacy.html">Privacy notice</a><a href="terms.html">Terms of use</a><a href="#guidelines">Contact details before launch</a></div></section>
+    <section class="footer-note"><span class="brand-mark">T</span><div><b>Tea Around the Corner</b><p>An open public wall for anonymous stories. Not affiliated with any university.</p></div><div class="footer-links"><a href="#guidelines">Community rules</a><a href="privacy.html">Privacy notice</a><a href="terms.html">Terms of use</a><a href="#guidelines">Contact details before launch</a></div></section>
   </main>
   <div class="toast" id="toast" role="status"></div>
   <script src="app.js"></script>
