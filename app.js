@@ -3,7 +3,7 @@ const cfg=window.TEA_CONFIG||{};
 const client=(window.supabase&&cfg.url&&cfg.anonKey&&!cfg.anonKey.includes('PASTE_'))?window.supabase.createClient(cfg.url,cfg.anonKey):null;
 const form=document.getElementById('story-form'),storyInput=document.getElementById('story');
 const list=document.getElementById('story-list'),count=document.getElementById('story-count'),feedback=document.getElementById('form-feedback');
-let stories=[];
+let stories=[];let attachedLocation=null;let selectedArea=null;let mapProjection=null;
 const clientIdKey='tea-client-id-v1';
 let clientId=localStorage.getItem(clientIdKey);
 if(!clientId){clientId=crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random();localStorage.setItem(clientIdKey,clientId)}
@@ -11,14 +11,17 @@ function safeText(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&
 function niceDate(v){return new Date(v).toLocaleString()}
 function render(){
  count.textContent=stories.length;
- if(!stories.length){list.innerHTML='<div class="empty-state"><span>☕</span><h3>The kettle is warming up.</h3><p>Be the first to share some tea with everyone.</p></div>';return}
- list.innerHTML=stories.map(s=>'<article class="story-card"><div class="story-meta"><span>ANONYMOUS · '+niceDate(s.created_at)+'</span><span class="story-country">✦ PUBLIC</span></div><p class="story-text">'+safeText(s.body)+'</p><div class="story-actions"><button data-action="report" data-id="'+s.id+'">⚑ Report</button><button data-action="copy" data-id="'+s.id+'">↗ Share</button></div></article>').join('');
+ const visible=selectedArea?stories.filter(s=>s.latitude!=null&&s.longitude!=null&&distanceKm(Number(s.latitude),Number(s.longitude),selectedArea.lat,selectedArea.lon)<=20):stories;
+ document.getElementById('feed-label').textContent=selectedArea?'Stories within about 20 km of this map point':'Latest public stories';
+ document.getElementById('clear-filter').hidden=!selectedArea;
+ if(!visible.length){list.innerHTML='<div class="empty-state"><span>☕</span><h3>The kettle is warming up.</h3><p>Be the first to share some tea with everyone.</p></div>';return}
+ list.innerHTML=visible.map(s=>'<article class="story-card"><div class="story-meta"><span>ANONYMOUS · '+niceDate(s.created_at)+'</span><span class="story-country">✦ PUBLIC</span></div><p class="story-text">'+safeText(s.body)+'</p><div class="story-actions"><button data-action="report" data-id="'+s.id+'">⚑ Report</button><button data-action="copy" data-id="'+s.id+'">↗ Share</button></div></article>').join('');
 }
 async function loadStories(){
  if(!client){document.querySelector('.demo-warning').textContent='Connect Supabase to make the public wall shared across devices. See README.md for setup.';stories=[];render();return}
- const {data,error}=await client.from('stories').select('id,body,created_at').order('created_at',{ascending:false}).limit(200);
+ const {data,error}=await client.from('stories').select('id,body,created_at,latitude,longitude').order('created_at',{ascending:false}).limit(200);
  if(error){feedback.textContent='Could not load the public wall. Check the database setup.';console.error(error);return}
- stories=data||[];document.querySelector('.demo-warning').textContent='Posts appear publicly as soon as they are submitted. Use Report if you see harmful or private information.';render();
+ stories=data||[];document.querySelector('.demo-warning').textContent='Posts appear publicly as soon as they are submitted. Use Report if you see harmful or private information.';render();updateStoryDots();
 }
 storyInput.addEventListener('input',()=>document.getElementById('char-count').textContent=storyInput.value.length+' characters');
 form.addEventListener('submit',async e=>{
@@ -29,7 +32,7 @@ form.addEventListener('submit',async e=>{
  const {data,error}=await client.from('stories').insert({body,client_token:clientId}).select('id,body,created_at').single();
  submit.disabled=false;
  if(error){feedback.textContent='Could not publish. Please try again.';console.error(error);return}
- stories.unshift(data);render();form.reset();document.getElementById('char-count').textContent='0 characters';feedback.textContent='Your story is now public for everyone to read.';document.getElementById('feed').scrollIntoView({behavior:'smooth'});
+ stories.unshift(data);attachedLocation=null;document.getElementById('location-status').textContent='Location is optional and off.';document.getElementById('attach-location').textContent='◎ Attach my approximate location';render();updateStoryDots();form.reset();document.getElementById('char-count').textContent='0 characters';feedback.textContent='Your story is now public for everyone to read.';document.getElementById('feed').scrollIntoView({behavior:'smooth'});
 });
 list.addEventListener('click',async e=>{
  const b=e.target.closest('button[data-action]');if(!b)return;const s=stories.find(x=>x.id===b.dataset.id);if(!s)return;
@@ -42,21 +45,43 @@ list.addEventListener('click',async e=>{
  if(b.dataset.action==='copy'){try{await navigator.clipboard.writeText(s.body);toast('Story copied')}catch{toast('Copy is not available in this browser')}}
 });
 function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2500)}
+function distanceKm(lat1,lon1,lat2,lon2){
+ const rad=x=>x*Math.PI/180;const dLat=rad(lat2-lat1),dLon=rad(lon2-lon1);
+ const a=Math.sin(dLat/2)**2+Math.cos(rad(lat1))*Math.cos(rad(lat2))*Math.sin(dLon/2)**2;
+ return 6371*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+}
+let mapSvg=null;
+document.getElementById('attach-location').addEventListener('click',()=>{
+ if(attachedLocation){attachedLocation=null;document.getElementById('location-status').textContent='Location removed. Your story will not be mapped.';document.getElementById('attach-location').textContent='◎ Attach my approximate location';return}
+ if(!navigator.geolocation){document.getElementById('location-status').textContent='Location is not supported by this browser.';return}
+ const status=document.getElementById('location-status');status.textContent='Waiting for your permission…';
+ navigator.geolocation.getCurrentPosition(pos=>{
+  attachedLocation={latitude:Math.round(pos.coords.latitude*100)/100,longitude:Math.round(pos.coords.longitude*100)/100};
+  status.textContent='Approximate location attached. Tap the button again to remove it.';document.getElementById('attach-location').textContent='✓ Location attached · remove';
+ },err=>{status.textContent=err.code===1?'Location permission was denied. You can still post without it.':'Could not get location. You can still post without it.';},{enableHighAccuracy:false,timeout:10000,maximumAge:300000});
+});
+document.getElementById('clear-filter').addEventListener('click',()=>{selectedArea=null;render()});
+function updateStoryDots(){
+ if(!mapProjection||!mapSvg)return;
+ const located=stories.filter(s=>s.latitude!==null&&s.latitude!==undefined&&s.longitude!==null&&s.longitude!==undefined);
+ document.getElementById('map-status').textContent=located.length+' location-tagged '+(located.length===1?'story':'stories')+' · tap a blue dot';
+ const dots=mapSvg.selectAll('circle.story-dot').data(located,s=>s.id);dots.exit().remove();
+ dots.enter().append('circle').attr('class','story-dot').attr('r',4.2).attr('fill','#82baff').attr('stroke','#d9edff').attr('stroke-width','.7').attr('filter','url(#dotGlow)').style('cursor','pointer').merge(dots)
+  .attr('cx',s=>mapProjection([Number(s.longitude),Number(s.latitude)])[0]).attr('cy',s=>mapProjection([Number(s.longitude),Number(s.latitude)])[1])
+  .on('click',(event,s)=>{event.stopPropagation();selectedArea={lat:Number(s.latitude),lon:Number(s.longitude)};render();document.getElementById('feed').scrollIntoView({behavior:'smooth'})})
+  .append('title').text('Tap to read stories from this area');
+}
 async function drawWorldMap(){
  const svg=d3.select('#worldMap');if(!window.d3||!window.topojson){svg.html('<text x="50%" y="50%" fill="#aab6c7" text-anchor="middle">Map could not load</text>');return}
  try{
-  const w=760,h=360;svg.attr('viewBox',`0 0 ${w} ${h}`).attr('preserveAspectRatio','xMidYMid meet');
-  const world=await d3.json('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json');
-  const features=topojson.feature(world,world.objects.countries);
-  const projection=d3.geoNaturalEarth1().fitExtent([[12,12],[w-12,h-12]],features);
-  const path=d3.geoPath(projection);
+  const w=760,h=360;svg.attr('viewBox','0 0 '+w+' '+h).attr('preserveAspectRatio','xMidYMid meet');
+  const world=await d3.json('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json');const features=topojson.feature(world,world.objects.countries);
+  mapProjection=d3.geoNaturalEarth1().fitExtent([[12,12],[w-12,h-12]],features);const path=d3.geoPath(mapProjection);mapSvg=svg;
   svg.append('rect').attr('width',w).attr('height',h).attr('fill','#171b21');
   svg.append('path').datum(d3.geoGraticule10()).attr('d',path).attr('fill','none').attr('stroke','#303741').attr('stroke-width','.45').attr('opacity','.55');
   svg.append('g').selectAll('path').data(features.features).join('path').attr('d',path).attr('fill','#252b33').attr('stroke','#46505c').attr('stroke-width','.65');
-  const clusters=[[-122,38,13],[-74,41,12],[-99,19,4],[-3,52,17],[10,50,18],[2,48,8],[31,30,5],[37,-1,4],[28,-26,5],[77,20,9],[121,31,13],[139,36,10],[103,1,7],[151,-34,5],[-46,-23,3]];
-  const points=[];clusters.forEach(([lon,lat,n])=>{for(let i=0;i<n;i++){const a=i*2.39996,r=1.4+Math.sqrt(i)*1.7;points.push([lon+Math.cos(a)*r,lat+Math.sin(a)*r*.72])}});
   const defs=svg.append('defs');const glow=defs.append('filter').attr('id','dotGlow');glow.append('feGaussianBlur').attr('stdDeviation','2.1').attr('result','blur');const merge=glow.append('feMerge');merge.append('feMergeNode').attr('in','blur');merge.append('feMergeNode').attr('in','SourceGraphic');
-  svg.append('g').selectAll('circle').data(points).join('circle').attr('cx',d=>projection(d)[0]).attr('cy',d=>projection(d)[1]).attr('r',2.7).attr('fill','#82baff').attr('opacity','.94').attr('filter','url(#dotGlow)');
+  updateStoryDots();
  }catch(e){svg.html('<text x="50%" y="50%" fill="#aab6c7" text-anchor="middle">Map unavailable</text>')}
 }
 render();drawWorldMap();loadStories();
