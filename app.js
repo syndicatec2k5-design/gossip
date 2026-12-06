@@ -20,7 +20,7 @@ function starsMarkup(s){
 }
 function renderTrending(){
  const target=document.getElementById('trending-list');if(!target)return;
- const top=stories.filter(s=>(ratingStats[s.id]||{}).count>0).sort((a,b)=>{const x=ratingStats[a.id],y=ratingStats[b.id];return (y.sum/y.count)-(x.sum/x.count)||y.count-x.count}).slice(0,5);
+ const top=stories.filter(s=>(ratingStats[s.id]||{}).count>0).sort((a,b)=>{const x=ratingStats[a.id],y=ratingStats[b.id];return y.count-x.count||(y.sum/y.count)-(x.sum/x.count)}).slice(0,5);
  if(!top.length){target.innerHTML='<p class="trending-empty">No ratings yet. Be the first to give a story some stars!</p>';return}
  target.innerHTML=top.map((s,i)=>'<article class="trending-story"><span class="trending-rank">#'+(i+1)+'</span><div class="trending-story-copy"><p>'+safeText(s.body)+'</p><span>Anonymous · '+(ratingStats[s.id].sum/ratingStats[s.id].count).toFixed(1)+' ★ · '+ratingStats[s.id].count+' ratings</span></div></article>').join('');
 }
