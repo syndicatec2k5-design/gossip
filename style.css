@@ -3,3 +3,17 @@
 .globe-panel{background:#171b21;border-color:#303741;color:#e8edf4;grid-template-columns:.55fr 1.45fr;max-width:1120px;padding:28px 30px;gap:22px}.globe-copy h2{color:#f2f5f9}.globe-copy .muted,.globe-hint{color:#a5afbd}.globe-copy .section-kicker{color:#82baff}.map-legend{color:#b6c0ce}.country-count{color:#82baff}.globe-wrap{min-height:0;background:#171b21;border-radius:12px;overflow:hidden}#worldMap{display:block;width:100%;height:auto;min-height:240px}.globe-hint{font-size:9px;padding:0 0 8px}.stats-strip div:first-child strong{color:#3988dc}.demo-warning{background:#edf4ff;color:#526d8f}.story-card{border-color:#e8edf4}.story-country{color:#4288d0}@media(max-width:800px){.globe-panel{grid-template-columns:1fr;padding:20px 16px}.globe-wrap{min-height:0}#worldMap{min-height:170px}}
 
 .location-control{margin-top:14px;padding:12px;border:1px solid #dfeaf7;border-radius:11px;background:#f7fbff}.location-btn{border:1px solid #b8d4f2;background:#eaf4ff;color:#285e96;border-radius:9px;padding:9px 12px;font-size:11px;font-weight:800;cursor:pointer}.location-control>span{display:block;margin-top:7px;color:#5f7185;font-size:10px}.location-help{margin:6px 0 0;color:#8492a2;font-size:10px;line-height:1.45}.story-dot{transition:r .15s,fill .15s}.story-dot:hover{r:6;fill:#b5dcff}
+
+/* Anonymous confession card design */
+.story-list{gap:18px}
+.story-card{padding:0;overflow:hidden;border:1px solid #e7e7e7;border-radius:22px;background:#f2f7ff;box-shadow:0 5px 18px rgba(25,35,55,.07)}
+.story-card-header{background:linear-gradient(110deg,#ed1688 0%,#ff8a12 100%);color:#fff;padding:24px 20px 13px;text-align:center}
+.story-card-header h3{font:800 clamp(19px,3vw,25px)/1.12 'DM Sans',sans-serif;letter-spacing:-.45px;text-transform:lowercase;margin:0 auto 18px}
+.story-meta{display:flex;justify-content:space-between;align-items:center;gap:10px;color:rgba(255,255,255,.88);font-size:9px;text-align:left}
+.story-country{color:#fff;font-weight:800;white-space:nowrap}
+.story-card-body{background:#f1f6ff;padding:20px 22px 23px;min-height:100px}
+.story-text{font:750 clamp(17px,2.4vw,23px)/1.42 'DM Sans',sans-serif;color:#101116;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.story-actions{background:#f1f6ff;padding:0 22px 16px;gap:18px}
+.story-actions button{font-size:10px;color:#8b8b91}
+.story-actions button:hover{color:#e33d8d}
+@media(max-width:480px){.story-card-header{padding:20px 15px 12px}.story-card-body{padding:18px 17px 20px}.story-text{font-size:18px}.story-actions{padding:0 17px 15px}}
