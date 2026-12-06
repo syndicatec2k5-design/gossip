@@ -57,6 +57,7 @@
           <label for="story">Your anonymous message</label>
           <textarea id="story" required placeholder="Okay, so you will not believe what happened on campus…"></textarea>
           <div class="form-meta"><span>Share respectfully. Do not post private information.</span><span id="char-count">0 characters</span></div>
+          <div class="location-control"><button class="location-btn" type="button" id="attach-location">◎ Attach my approximate location</button><span id="location-status" aria-live="polite">Location is optional and off.</span><p class="location-help">Your browser asks permission first. Coordinates are rounded to protect your privacy. You can post without location.</p></div>
           <label class="check-row"><input type="checkbox" id="agree" required><span>I agree to the <a href="#guidelines">community rules</a>.</span></label>
 
           <button class="primary-btn submit-btn" type="submit">Post anonymously <span>✦</span></button>
@@ -75,8 +76,8 @@
     </section>
 
     <section class="panel globe-panel" id="globe-section">
-      <div class="globe-copy"><div class="section-kicker">THE WORLD IS LISTENING</div><h2>Tea is travelling everywhere.</h2><p class="muted">A live-looking world map with glowing activity points. Dots are illustrative global hotspots, not the location of individual people or posts.</p><div class="map-legend"><span><i class="legend-dot one"></i> Global community activity</span></div><div class="country-count">No GPS tracking · No country selection</div></div>
-      <div class="globe-wrap map-wrap"><svg id="worldMap" role="img" aria-label="Dark world map with glowing blue global activity dots"></svg><div class="globe-hint">Global activity illustration · not live user tracking</div></div>
+      <div class="globe-copy"><div class="section-kicker">THE WORLD IS LISTENING</div><h2>Tea is travelling everywhere.</h2><p class="muted">Each glowing blue dot represents a story shared with approximate location. Tap a dot to read stories from that area.</p><div class="map-legend"><span><i class="legend-dot one"></i> Story location · tap to explore</span></div><div class="country-count" id="map-status">No location-tagged stories yet</div></div>
+      <div class="globe-wrap map-wrap"><svg id="worldMap" role="img" aria-label="Dark world map showing approximate story locations. Select a dot to read stories from that area."></svg><div class="globe-hint">Global activity illustration · not live user tracking</div></div>
     </section>
 
     <section class="rules-section" id="guidelines">
