@@ -70,8 +70,10 @@ drop policy if exists "Anyone can submit pending stories" on public.stories;
 drop policy if exists "Admins manage stories" on public.stories;
 drop policy if exists "Public can read every story" on public.stories;
 drop policy if exists "Anyone can publish stories instantly" on public.stories;
+drop policy if exists "Admins can delete harmful stories" on public.stories;
 create policy "Public can read every story" on public.stories for select to anon, authenticated using (true);
 create policy "Anyone can publish stories instantly" on public.stories for insert to anon, authenticated with check (true);
+create policy "Admins can delete harmful stories" on public.stories for delete to authenticated using (public.is_tac_admin());
 
 drop policy if exists "Anyone can report a story" on public.reports;
 drop policy if exists "Admins read and manage reports" on public.reports;
@@ -83,6 +85,7 @@ create policy "Admins read admin list" on public.admin_users for select to authe
 
 grant usage on schema public to anon, authenticated;
 grant select, insert on public.stories to anon, authenticated;
+grant delete on public.stories to authenticated;
 grant select, insert, update on public.reports to anon, authenticated;
 grant select on public.admin_users to authenticated;
 
