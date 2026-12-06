@@ -143,3 +143,15 @@ body{background:linear-gradient(135deg,#fff7fb 0%,#f5f1ff 28%,#eff9ff 58%,#fff7e
 .rating-star:disabled{opacity:.55;cursor:wait}
 .rating-summary{color:#9d91a0;font-size:9px;font-weight:700}
 @media(max-width:600px){.trending-panel{margin:0 12px 20px;padding:19px 16px;border-radius:20px}.trending-heading h2{font-size:21px}.trending-list{grid-template-columns:1fr}.story-rating{align-items:flex-start;flex-direction:column}}
+
+
+/* Per-story anonymous comment threads */
+.comments-section{margin-top:10px;border-top:1px solid #f1e8f0;padding-top:8px}
+.comments-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;background:transparent;padding:7px 2px;color:#bd548b;font-size:11px;font-weight:800;cursor:pointer}
+.comments-toggle span{font-size:17px;color:#d78ab0}
+.comments-body{display:none;padding:5px 0 3px}
+.comments-body.comments-open{display:block}
+.comments-list{display:flex;flex-direction:column;gap:8px;max-height:220px;overflow:auto;padding:4px 2px 10px}
+.comment-item{padding:9px 11px;border-radius:12px;background:#faf5fb;border:1px solid #f1e8f1}
+.comment-item b{color:#b34d88;font-size:10px}.comment-item p{margin:4px 0;color:#443a47;font-size:12px;line-height:1.45;overflow-wrap:anywhere;white-space:pre-wrap}.comment-item time{color:#a69aa8;font-size:9px}.no-comments{margin:3px 0;color:#a89aa9;font-size:10px}
+.comment-form{display:flex;gap:7px;margin-top:5px}.comment-form input{min-width:0;flex:1;border:1px solid #eadde9;border-radius:20px;background:#fff;padding:9px 12px;color:#382d3a;font:inherit;font-size:11px;outline:none}.comment-form input:focus{border-color:#dc83b0;box-shadow:0 0 0 3px #dc83b01c}.comment-form button{border:0;border-radius:20px;padding:0 15px;background:linear-gradient(120deg,#e84b96,#fa9b57);color:white;font-size:10px;font-weight:800;cursor:pointer}.comment-form button:disabled{opacity:.55;cursor:wait}
