@@ -5,8 +5,12 @@ create extension if not exists pgcrypto;
 create table if not exists public.stories (
  id uuid primary key default gen_random_uuid(),
  body text not null,
+ country text,
+ status text not null default 'approved',
  client_token text not null,
- created_at timestamptz not null default now()
+ created_at timestamptz not null default now(),
+ reviewed_at timestamptz,
+ reviewed_by uuid
 );
 alter table public.stories add column if not exists body text;
 alter table public.stories add column if not exists client_token text;
