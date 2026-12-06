@@ -55,15 +55,10 @@
         <p class="muted">Got a campus confession, funny moment, wholesome story or harmless bit of gossip? Let it out.</p>
         <form id="story-form">
           <label for="story">Your anonymous message</label>
-          <textarea id="story" maxlength="500" minlength="8" required placeholder="Okay, so you will not believe what happened on campus…"></textarea>
-          <div class="form-meta"><span>Keep it under 500 characters</span><span id="char-count">0 / 500</span></div>
-          <label for="country">Where is your tea coming from?</label>
-          <select id="country" required>
-            <option value="">Choose a country</option>
-            <option>South Africa</option><option>Nigeria</option><option>Ghana</option><option>Kenya</option><option>Zimbabwe</option><option>Botswana</option><option>Namibia</option><option>Lesotho</option><option>Eswatini</option><option>United States</option><option>United Kingdom</option><option>Canada</option><option>Australia</option><option>India</option><option>Pakistan</option><option>Germany</option><option>France</option><option>Brazil</option><option>Other</option>
-          </select>
-          <p class="location-help">Choose the country yourself. We do not track your GPS or infer your location.</p>
-          <label class="check-row"><input type="checkbox" id="agree" required><span>I agree to the <a href="#guidelines">community rules</a> and understand posts may be removed.</span></label>
+          <textarea id="story" required placeholder="Okay, so you will not believe what happened on campus…"></textarea>
+          <div class="form-meta"><span>Share respectfully. Do not post private information.</span><span id="char-count">0 characters</span></div>
+          <label class="check-row"><input type="checkbox" id="agree" required><span>I agree to the <a href="#guidelines">community rules</a>.</span></label>
+
           <button class="primary-btn submit-btn" type="submit">Post anonymously <span>✦</span></button>
           <p class="form-feedback" id="form-feedback" role="status"></p>
         </form>
