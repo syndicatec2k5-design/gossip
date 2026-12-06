@@ -220,3 +220,26 @@ body{background:linear-gradient(135deg,#fff7fb 0%,#f5f1ff 28%,#eff9ff 58%,#fff7e
 #story-list .story-rating{margin-top:5px;padding:5px 1px 0}
 #story-list .comments-list{max-height:110px}
 @media(max-width:760px){#story-list .story-card{padding:9px 10px}#story-list .story-text{font-size:12px}}
+
+
+/* Independent scrollbar for the public story posts */
+#story-list.story-list{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  align-content:start;
+  gap:10px;
+  max-height:480px;
+  overflow-y:auto;
+  overflow-x:hidden;
+  padding:12px 10px 12px 0;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  scrollbar-color:#d58bb2 #f7edf3;
+}
+#story-list.story-list::-webkit-scrollbar{width:12px}
+#story-list.story-list::-webkit-scrollbar-track{background:#f7edf3;border-radius:10px}
+#story-list.story-list::-webkit-scrollbar-thumb{background:#d58bb2;border:3px solid #f7edf3;border-radius:10px}
+#story-list.story-list::-webkit-scrollbar-thumb:hover{background:#bd6796}
+@media(max-width:760px){
+  #story-list.story-list{max-height:55vh;padding-right:8px}
+}
