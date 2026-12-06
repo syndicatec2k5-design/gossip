@@ -17,8 +17,8 @@ function renderHeroChat(){
 
 function commentsMarkup(s){
  const items=storyComments[s.id]||[];
- const entries=items.length?items.map(c=>'<div class="comment-item"><b>Anonymous</b><p>'+safeText(c.body)+'</p><time>'+safeText(niceDate(c.created_at))+'</time></div>').join(''):'<p class="no-comments">Be the first to leave a kind comment.</p>';
- return '<section class="comments-section"><button type="button" class="comments-toggle" data-action="toggle-comments" data-id="'+s.id+'">💬 '+items.length+' '+(items.length===1?'comment':'comments')+' <span>＋</span></button><div class="comments-body" id="comments-'+s.id+'"><div class="comments-list">'+entries+'</div><form class="comment-form" data-story-id="'+s.id+'"><input name="comment" maxlength="500" required placeholder="Write a comment…" aria-label="Write a comment"><button type="submit">Send</button></form></div></section>';
+ const entries=items.length?items.map(c=>'<div class="comment-item"><b>Anonymous</b><p>'+safeText(c.body)+'</p><time>'+safeText(niceDate(c.created_at))+'</time></div>').join(''):'<p class="no-comments">No comments yet. Start the conversation.</p>';
+ return '<section class="comments-section"><div class="comments-heading">💬 Comments <span>'+items.length+'</span></div><div class="comments-body comments-open" id="comments-'+s.id+'"><div class="comments-list">'+entries+'</div><form class="comment-form" data-story-id="'+s.id+'"><input name="comment" maxlength="500" required placeholder="Write a comment…" aria-label="Write a comment"><button type="submit">Send</button></form></div></section>';
 }
 function starsMarkup(s){
  const stats=ratingStats[s.id]||{sum:0,count:0};const avg=stats.count?stats.sum/stats.count:0;const mine=myRatings[s.id]||0;
