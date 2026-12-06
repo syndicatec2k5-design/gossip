@@ -243,3 +243,58 @@ body{background:linear-gradient(135deg,#fff7fb 0%,#f5f1ff 28%,#eff9ff 58%,#fff7e
 @media(max-width:760px){
   #story-list.story-list{max-height:55vh;padding-right:8px}
 }
+
+
+/* FINAL OVERRIDES: visibly compact cards and a dedicated, always-visible scrollbar */
+#story-list.story-list{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  gap:7px!important;
+  height:420px!important;
+  min-height:180px!important;
+  max-height:420px!important;
+  overflow-y:scroll!important;
+  overflow-x:hidden!important;
+  padding:8px 12px 8px 0!important;
+  overscroll-behavior:contain!important;
+  scrollbar-width:auto!important;
+  scrollbar-color:#d16b9f #f8eaf2!important;
+}
+#story-list.story-list::-webkit-scrollbar{width:15px!important;display:block!important}
+#story-list.story-list::-webkit-scrollbar-track{background:#f8eaf2!important;border-radius:12px!important}
+#story-list.story-list::-webkit-scrollbar-thumb{background:#d16b9f!important;border:3px solid #f8eaf2!important;border-radius:12px!important}
+#story-list.story-list>.story-card{
+  flex:0 0 auto!important;
+  padding:7px 10px 6px!important;
+  margin:0!important;
+  border-radius:9px!important;
+  min-height:0!important;
+  box-shadow:0 2px 7px #7b4c6810!important;
+}
+#story-list .story-card-top{min-height:20px!important}
+#story-list .story-mini-logo{width:18px!important;height:18px!important;font-size:11px!important}
+#story-list .story-card-label{font-size:7px!important;padding:2px 6px!important}
+#story-list .story-quote-mark{height:13px!important;margin:1px 0 0!important;font-size:25px!important;line-height:1!important}
+#story-list .story-card-body{padding:0 1px 4px!important;margin:0!important}
+#story-list .story-text{font-size:11px!important;line-height:1.35!important;font-weight:500!important;margin:0!important}
+#story-list .story-card-footer{padding:4px 0 0!important;font-size:7px!important;line-height:1.2!important}
+#story-list .story-rating{margin:3px 0 0!important;padding:3px 0 0!important}
+#story-list .rating-star{font-size:13px!important}
+#story-list .comments-section{margin:3px 0 0!important;padding:3px 0 0!important}
+#story-list .comments-heading{font-size:9px!important}
+#story-list .comments-list{max-height:55px!important;overflow-y:auto!important}
+#story-list .comment-item{padding:3px 5px!important}
+#story-list .comment-item p{font-size:8px!important;line-height:1.25!important;margin:2px 0!important}
+#story-list .comment-form{gap:4px!important;margin-top:4px!important}
+#story-list .comment-form input{padding:5px 7px!important;font-size:8px!important}
+#story-list .comment-form button{padding:4px 7px!important;font-size:8px!important}
+#story-list .story-actions{padding:4px 0 0!important;gap:9px!important}
+#story-list .story-actions button{font-size:8px!important}
+#story-list .story-matters-sticker{width:32px!important;height:32px!important;font-size:5px!important;right:-4px!important;bottom:25px!important}
+@media(max-width:760px){
+ #story-list.story-list{height:52vh!important;min-height:190px!important;max-height:52vh!important;padding-right:9px!important}
+ #story-list .story-card{padding:7px 8px 6px!important}
+ #story-list .story-text{font-size:10px!important;line-height:1.35!important}
+ #story-list.story-list::-webkit-scrollbar{width:13px!important}
+}
