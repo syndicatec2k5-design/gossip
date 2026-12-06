@@ -37,7 +37,8 @@ function render(){
  const feedLabel=document.getElementById('feed-label'),clearFilter=document.getElementById('clear-filter');if(feedLabel)feedLabel.textContent=(selectedCategory==='All'?'Latest public stories':selectedCategory+' stories')+(selectedArea?' · near selected map point':'');if(clearFilter)clearFilter.hidden=!selectedArea;
  if(!list)return;
  if(!visible.length){list.innerHTML='<div class="empty-state"><span>💌</span><h3>The kettle is warming up.</h3><p>Be the first to share some tea with everyone.</p></div>';return}
- list.innerHTML=visible.map((s,i)=>'<article class="story-card"><div class="story-card-top"><span class="story-mini-logo">T</span><span class="story-card-label">'+safeText(s.category||'Other').toUpperCase()+'</span><span class="story-card-dots">•••</span></div><div class="story-quote-mark">“</div><div class="story-card-body"><p class="story-text">'+safeText(s.body)+'</p></div><div class="story-card-footer"><span>Just someone, somewhere · '+safeText(niceDate(s.created_at))+'</span><span class="story-public-tag">✦ PUBLIC</span></div>'+starsMarkup(s)+commentsMarkup(s)+'<div class="story-actions"><button data-action="report" data-id="'+s.id+'">⚑ Report</button><button data-action="copy" data-id="'+s.id+'">↗ Share</button></div><span class="story-matters-sticker">YOUR<br>STORY<br>MATTERS</span></article>').join('');
+ list.innerHTML=visible.map((s,i)=>'<article id="story-'+s.id+'" class="story-card"><div class="story-card-top"><span class="story-mini-logo">T</span><span class="story-card-label">'+safeText(s.category||'Other').toUpperCase()+'</span><span class="story-card-dots">•••</span></div><div class="story-quote-mark">“</div><div class="story-card-body"><p class="story-text">'+safeText(s.body)+'</p></div><div class="story-card-footer"><span>Just someone, somewhere · '+safeText(niceDate(s.created_at))+'</span><span class="story-public-tag">✦ PUBLIC</span></div>'+starsMarkup(s)+commentsMarkup(s)+'<div class="story-actions"><button data-action="report" data-id="'+s.id+'">⚑ Report</button><button data-action="copy" data-id="'+s.id+'">↗ Share</button></div><span class="story-matters-sticker">YOUR<br>STORY<br>MATTERS</span></article>').join('');
+ if(location.hash.startsWith('#story-')){const target=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(target)setTimeout(()=>target.scrollIntoView({behavior:'smooth',block:'center'}),80)}
 }
 async function loadStories(){
  if(!client){const warning=document.querySelector('.demo-warning');if(warning)warning.textContent='Connect Supabase to make the public wall shared across devices. See README.md for setup.';stories=[];render();return}
@@ -117,16 +118,32 @@ if(attachLocationButton)attachLocationButton.addEventListener('click',()=>{
 });
 const clearFilterButton=document.getElementById('clear-filter');
 if(clearFilterButton)clearFilterButton.addEventListener('click',()=>{selectedArea=null;render()});
+function stableMapPoint(story){
+ // Stable pseudo-random display position for stories without a shared location.
+ // These coordinates are illustrative only and never saved to the database.
+ const landPoints=[[-122.3,37.8],[-74,40.7],[-99.1,19.4],[-46.6,-23.5],[-70.7,-33.4],[-3.7,40.4],[2.35,48.8],[13.4,52.5],[12.5,41.9],[31.2,30],[3.4,6.5],[28,-26.2],[36.8,-1.3],[18.4,-33.9],[55.3,25.2],[72.9,19.1],[77.2,28.6],[100.5,13.7],[103.8,1.35],[116.4,39.9],[121.5,25],[139.7,35.7],[151.2,-33.9],[-0.1,51.5],[-9.1,38.7],[18.1,59.3],[24.9,60.2],[27.6,-29.3],[30,-1.9],[-3.9,5.6]];
+ let hash=2166136261;
+ for(const ch of String(story.id||story.created_at||story.body||"story")){hash^=ch.charCodeAt(0);hash=Math.imul(hash,16777619)}
+ const point=landPoints[(hash>>>0)%landPoints.length];
+ return {longitude:point[0],latitude:point[1]};
+}
 function updateStoryDots(){
- if(!mapProjection||!mapSvg||!mapSvg.empty()||!document.getElementById('map-status'))return;
- const located=stories.filter(s=>s.latitude!==null&&s.latitude!==undefined&&s.longitude!==null&&s.longitude!==undefined&&Number.isFinite(Number(s.latitude))&&Number.isFinite(Number(s.longitude)));
- document.getElementById('map-status').textContent=located.length+' location-tagged '+(located.length===1?'story':'stories')+' · tap a blue dot';
- const dots=mapSvg.selectAll('circle.story-dot').data(located,s=>s.id);
+ if(!mapProjection||!mapSvg||mapSvg.empty()||!document.getElementById('map-status'))return;
+ const mapped=stories.map(s=>{
+  const hasLocation=s.latitude!==null&&s.latitude!==undefined&&s.longitude!==null&&s.longitude!==undefined&&Number.isFinite(Number(s.latitude))&&Number.isFinite(Number(s.longitude));
+  const point=hasLocation?{longitude:Number(s.longitude),latitude:Number(s.latitude)}:stableMapPoint(s);
+  return {...s,mapLongitude:point.longitude,mapLatitude:point.latitude,random:!hasLocation};
+ });
+ const randomCount=mapped.filter(s=>s.random).length;
+ document.getElementById('map-status').textContent=mapped.length+' stories on map · '+randomCount+' randomly placed';
+ const dots=mapSvg.selectAll('circle.story-dot').data(mapped,s=>s.id);
  dots.exit().remove();
- const merged=dots.enter().append('circle').attr('class','story-dot').attr('r',4.2).attr('fill','#82baff').attr('stroke','#d9edff').attr('stroke-width','.7').attr('filter','url(#dotGlow)').style('cursor','pointer').merge(dots);
- merged.attr('cx',s=>mapProjection([Number(s.longitude),Number(s.latitude)])[0]).attr('cy',s=>mapProjection([Number(s.longitude),Number(s.latitude)])[1])
-  .on('click',(event,s)=>{event.stopPropagation();selectedArea={lat:Number(s.latitude),lon:Number(s.longitude)};render();const feed=document.getElementById('feed');if(feed)feed.scrollIntoView({behavior:'smooth'})});
- merged.selectAll('title').data(s=>[s]).join('title').text('Tap to read stories from this area');
+ const merged=dots.enter().append('circle').attr('class','story-dot').attr('r',4.2).attr('stroke','#fff').attr('stroke-width','.8').attr('filter','url(#dotGlow)').style('cursor','pointer').merge(dots);
+ merged.attr('fill',s=>s.random?'#ffb45e':'#82baff')
+  .attr('cx',s=>mapProjection([s.mapLongitude,s.mapLatitude])[0])
+  .attr('cy',s=>mapProjection([s.mapLongitude,s.mapLatitude])[1])
+  .on('click',(event,s)=>{event.stopPropagation();window.location.href='stories.html#story-'+encodeURIComponent(s.id)});
+ merged.selectAll('title').data(s=>[s]).join('title').text(s=>s.random?'Random display position — not the author real location. Click to read this story.':'Approximate location shared by the author. Click to read this story.');
 }
 async function drawWorldMap(){
  const node=document.getElementById('worldMap');if(!node)return;
