@@ -9,6 +9,7 @@ let visitorToken=localStorage.getItem(tokenKey);
 if(!visitorToken){visitorToken=crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random();localStorage.setItem(tokenKey,visitorToken)}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function time(v){return new Date(v).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}
+async function ownerTokenHash(){const bytes=new TextEncoder().encode(visitorToken);const digest=await crypto.subtle.digest('SHA-256',bytes);return Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('')}
 function status(id,msg){$(id).textContent=msg}
 function showError(msg){groupList.innerHTML='<p class="empty-state">'+esc(msg)+'</p>'}
 async function loadGroups(){
@@ -44,11 +45,22 @@ createForm.addEventListener('submit',async e=>{
  e.preventDefault();if(!db){status('group-feedback','Database not connected.');return}
  const title=$('group-title').value.trim(),description=$('group-description').value.trim();if(!title)return;
  const button=createForm.querySelector('button');button.disabled=true;status('group-feedback','Opening group…');
- const {data,error}=await db.from('public_groups').insert({title,description,created_by:visitorToken}).select('id,title,description,created_at').single();button.disabled=false;
+ const hashedOwnerToken=await ownerTokenHash();
+ const {data,error}=await db.from('public_groups').insert({title,description,created_by:hashedOwnerToken}).select('id,title,description,created_at').single();button.disabled=false;
  if(error){console.error(error);status('group-feedback','Could not open group. Run the SQL setup and try again.');return}
  createForm.reset();status('group-feedback','Your public group is open.');await loadGroups();await openGroup(data);
 });
 groupList.addEventListener('click',async e=>{const b=e.target.closest('[data-group-id]');if(!b)return;const {data,error}=await db.from('public_groups').select('id,title,description,created_at').eq('id',b.dataset.groupId).single();if(error){status('group-feedback','Could not join this group. Refresh and try again.');return}await openGroup(data)});
+const deleteGroupButton=$('delete-group-btn');
+deleteGroupButton.addEventListener('click',async()=>{
+ if(!activeGroup||!confirm('Delete this group and all its messages? This cannot be undone.'))return;
+ deleteGroupButton.disabled=true;status('message-feedback','Deleting group…');
+ const {error}=await db.rpc('delete_public_group',{p_group_id:activeGroup.id,p_owner_token:visitorToken});
+ deleteGroupButton.disabled=false;
+ if(error){console.error(error);status('message-feedback','Only the person who opened this group can delete it. Use the same browser that created it.');return}
+ if(roomChannel){await db.removeChannel(roomChannel);roomChannel=null}
+ activeGroup=null;chatPanel.hidden=true;emptyChat.hidden=false;await loadGroups();
+});
 messageForm.addEventListener('submit',async e=>{
  e.preventDefault();if(!activeGroup)return;const body=$('group-message-input').value.trim();if(!body)return;
  const button=messageForm.querySelector('button');button.disabled=true;status('message-feedback','Sending…');
