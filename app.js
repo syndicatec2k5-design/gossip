@@ -114,29 +114,45 @@ if(attachLocationButton)attachLocationButton.addEventListener('click',()=>{
 const clearFilterButton=document.getElementById('clear-filter');
 if(clearFilterButton)clearFilterButton.addEventListener('click',()=>{selectedArea=null;render()});
 function updateStoryDots(){
- if(!mapProjection||!mapSvg||!mapSvg.node()||!document.getElementById('map-status'))return;
- const located=stories.filter(s=>s.latitude!==null&&s.latitude!==undefined&&s.longitude!==null&&s.longitude!==undefined);
+ if(!mapProjection||!mapSvg||!mapSvg.empty()||!document.getElementById('map-status'))return;
+ const located=stories.filter(s=>s.latitude!==null&&s.latitude!==undefined&&s.longitude!==null&&s.longitude!==undefined&&Number.isFinite(Number(s.latitude))&&Number.isFinite(Number(s.longitude)));
  document.getElementById('map-status').textContent=located.length+' location-tagged '+(located.length===1?'story':'stories')+' · tap a blue dot';
- const dots=mapSvg.selectAll('circle.story-dot').data(located,s=>s.id);dots.exit().remove();
- dots.enter().append('circle').attr('class','story-dot').attr('r',4.2).attr('fill','#82baff').attr('stroke','#d9edff').attr('stroke-width','.7').attr('filter','url(#dotGlow)').style('cursor','pointer').merge(dots)
-  .attr('cx',s=>mapProjection([Number(s.longitude),Number(s.latitude)])[0]).attr('cy',s=>mapProjection([Number(s.longitude),Number(s.latitude)])[1])
-  .on('click',(event,s)=>{event.stopPropagation();selectedArea={lat:Number(s.latitude),lon:Number(s.longitude)};render();document.getElementById('feed').scrollIntoView({behavior:'smooth'})})
-  .append('title').text('Tap to read stories from this area');
+ const dots=mapSvg.selectAll('circle.story-dot').data(located,s=>s.id);
+ dots.exit().remove();
+ const merged=dots.enter().append('circle').attr('class','story-dot').attr('r',4.2).attr('fill','#82baff').attr('stroke','#d9edff').attr('stroke-width','.7').attr('filter','url(#dotGlow)').style('cursor','pointer').merge(dots);
+ merged.attr('cx',s=>mapProjection([Number(s.longitude),Number(s.latitude)])[0]).attr('cy',s=>mapProjection([Number(s.longitude),Number(s.latitude)])[1])
+  .on('click',(event,s)=>{event.stopPropagation();selectedArea={lat:Number(s.latitude),lon:Number(s.longitude)};render();const feed=document.getElementById('feed');if(feed)feed.scrollIntoView({behavior:'smooth'})});
+ merged.selectAll('title').data(s=>[s]).join('title').text('Tap to read stories from this area');
 }
 async function drawWorldMap(){
- if(!document.getElementById('worldMap'))return;
- if(!window.d3||!window.topojson){d3.select('#worldMap').html('<text x="50%" y="50%" fill="#aab6c7" text-anchor="middle">Map libraries did not load. Refresh to try again.</text>');return}
-  const svg=d3.select('#worldMap');if(!window.d3||!window.topojson){svg.html('<text x="50%" y="50%" fill="#aab6c7" text-anchor="middle">Map could not load</text>');return}
+ const node=document.getElementById('worldMap');if(!node)return;
+ const svg=window.d3?d3.select(node):null;
+ if(!window.d3||!window.topojson||!svg){
+  node.innerHTML='<text x="50%" y="50%" fill="#aab6c7" text-anchor="middle">The map could not load. Please refresh the page.</text>';
+  const status=document.getElementById('map-status');if(status)status.textContent='Map library unavailable';
+  return;
+ }
  try{
-  const w=760,h=360;svg.attr('viewBox','0 0 '+w+' '+h).attr('preserveAspectRatio','xMidYMid meet');
-  const world=await d3.json('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json');const features=topojson.feature(world,world.objects.countries);
-  mapProjection=d3.geoNaturalEarth1().fitExtent([[12,12],[w-12,h-12]],features);const path=d3.geoPath(mapProjection);mapSvg=svg;
+  const w=760,h=360;
+  svg.selectAll('*').remove();
+  svg.attr('viewBox','0 0 '+w+' '+h).attr('preserveAspectRatio','xMidYMid meet');
+  const world=await d3.json('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json');
+  if(!world||!world.objects||!world.objects.countries)throw new Error('World map data unavailable');
+  const features=topojson.feature(world,world.objects.countries);
+  mapProjection=d3.geoNaturalEarth1().fitExtent([[12,12],[w-12,h-12]],features);
+  const path=d3.geoPath(mapProjection);mapSvg=svg;
   svg.append('rect').attr('width',w).attr('height',h).attr('fill','#171b21');
   svg.append('path').datum(d3.geoGraticule10()).attr('d',path).attr('fill','none').attr('stroke','#303741').attr('stroke-width','.45').attr('opacity','.55');
   svg.append('g').selectAll('path').data(features.features).join('path').attr('d',path).attr('fill','#252b33').attr('stroke','#46505c').attr('stroke-width','.65');
   const defs=svg.append('defs');const glow=defs.append('filter').attr('id','dotGlow');glow.append('feGaussianBlur').attr('stdDeviation','2.1').attr('result','blur');const merge=glow.append('feMerge');merge.append('feMergeNode').attr('in','blur');merge.append('feMergeNode').attr('in','SourceGraphic');
   updateStoryDots();
- }catch(e){svg.html('<text x="50%" y="50%" fill="#aab6c7" text-anchor="middle">Map unavailable</text>')}
+ }catch(e){
+  console.error('World map failed to load:',e);
+  mapProjection=null;mapSvg=null;
+  svg.selectAll('*').remove();
+  svg.append('text').attr('x','50%').attr('y','50%').attr('fill','#aab6c7').attr('text-anchor','middle').text('World map unavailable — refresh to try again');
+  const status=document.getElementById('map-status');if(status)status.textContent='Could not load world map data';
+ }
 }
 render();if(document.getElementById('worldMap'))drawWorldMap();loadStories();
 if(client){client.channel('public-stories').on('postgres_changes',{event:'*',schema:'public',table:'stories'},loadStories).on('postgres_changes',{event:'*',schema:'public',table:'story_comments'},loadStories).subscribe()}
