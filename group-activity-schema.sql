@@ -35,3 +35,31 @@ do $$ begin
  if not exists(select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='public_groups') then alter publication supabase_realtime add table public.public_groups; end if;
  if not exists(select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='public_group_messages') then alter publication supabase_realtime add table public.public_group_messages; end if;
 end $$;
+
+
+-- Owner-only group deletion. Owner tokens are stored as SHA-256 hashes.
+-- Re-running this migration is safe. Existing groups using the original raw token
+-- format remain deletable from the browser that created them.
+revoke select on public.public_groups from anon, authenticated;
+grant select(id,title,description,created_at) on public.public_groups to anon,authenticated;
+
+create or replace function public.delete_public_group(p_group_id uuid,p_owner_token text)
+returns boolean
+language plpgsql
+security definer
+set search_path=public,extensions
+as $$
+declare removed integer;
+begin
+ delete from public.public_groups
+ where id=p_group_id
+ and (
+   created_by=encode(digest(p_owner_token,'sha256'),'hex')
+   or created_by=p_owner_token
+ );
+ get diagnostics removed=row_count;
+ return removed=1;
+end;
+$$;
+revoke all on function public.delete_public_group(uuid,text) from public;
+grant execute on function public.delete_public_group(uuid,text) to anon,authenticated;
