@@ -1,45 +1,32 @@
 # Tea Around the Corner
 
-Campus-inspired anonymous story wall. Supabase backend, pre-moderation, reports and moderator dashboard.
+An open anonymous story wall with immediate public posting, a shared Supabase feed, a dark dotted world map and community reporting.
 
-## Stack
-- Static HTML/CSS/JavaScript frontend
-- Supabase Postgres + Row Level Security + Realtime
-- Supabase Auth magic-link sign-in for moderators
-- `admin.html` moderation dashboard
+## Behaviour
+- No country dropdown and no GPS/location tracking.
+- Submissions publish immediately and are visible to every visitor.
+- No moderator approval queue and no per-user posting cooldown in the frontend.
+- Public reporting remains available for harmful posts.
+- The map is a visual illustration of worldwide activity clusters. It does not claim to show a story's exact origin or track visitors.
 
-## 1. Create the shared database
+## Connect the shared database
 1. Create a project at https://supabase.com/.
-2. Open SQL Editor and run all of `supabase-schema.sql`.
-3. In Project Settings → API, copy the Project URL and anon/public key.
-4. Put them in `supabase-config.js`. The anon key is public; **never use the service-role key** in browser code.
-5. Deploy the site again. The feed will show only approved stories. New submissions enter the pending queue.
+2. Open SQL Editor and run `supabase-schema.sql`. This file migrates the earlier pending-review schema to instant public posting.
+3. In Project Settings → API, copy the Project URL and anon/public key into `supabase-config.js`.
+4. Deploy the site. All visitors then share the same public feed.
 
-## 2. Add moderators
-1. In Supabase Authentication, enable Email / magic-link sign-in.
-2. Sign in once at `/admin.html` using each moderator email.
-3. In Supabase SQL Editor, run this, replacing the email:
-   `insert into public.admin_users(user_id) select id from auth.users where email = 'moderator@example.com' on conflict do nothing;`
-4. Visit `/admin.html` again. Moderators can approve, reject or remove stories and review reports.
-5. Keep moderator access limited to trusted adults. Remove access by deleting that row from `admin_users`.
+Never put a Supabase service-role key in browser code.
 
-## 3. Spam and safety
-- Frontend cooldown and database throttle: 3 submissions per client token per hour.
-- New posts require moderator approval.
-- Reports enter a private moderator queue.
-- RLS prevents anonymous visitors from reading pending stories or moderating content.
-- The client token throttle is a basic abuse speed bump and can be reset by a determined user. Before a large public launch, add Cloudflare Turnstile and a server-side Supabase Edge Function that validates CAPTCHA and rate-limits by IP hash. Do not claim strong bot protection until that is deployed.
+## Important public-posting warning
+Instant publication means harmful, illegal, defamatory or identifying content can appear immediately. The report button remains, but reports do not automatically hide posts and the old moderator approval step is disabled. Review reports regularly and remove harmful material when needed. Consider adding automated abuse detection or emergency takedown controls before broad public promotion.
 
-## 4. Retention and deletion
-- `supabase-schema.sql` creates `delete_expired_tea()`, which removes stories older than 180 days and cascades their reports.
-- Schedule it using Supabase Cron if available, or run it manually: `select public.delete_expired_tea();`
-- Configure provider backup/log retention separately. A database cleanup function does not erase backups immediately.
-- Publish a real monitored privacy contact and respond to valid deletion requests. Do not launch with placeholder contact details.
+The current database has no posting rate limit by design. This makes it more vulnerable to spam and automated flooding. Hosting and database providers may still apply their own limits.
 
-## 5. Privacy / POPIA readiness
-- Country is selected by the poster; no GPS permission is requested.
-- Do not promise absolute anonymity: infrastructure providers may process network/security logs.
-- Replace the draft privacy notice with an operator-reviewed notice, identify the responsible party, provide a monitored contact, and confirm lawful processing, retention, access/deletion handling and processor arrangements before launch.
+## Privacy
+- No country selection, GPS permission or exact user-location collection is used by the app.
+- Anonymous display does not guarantee anonymity from infrastructure providers, which may process security logs.
+- The database cleanup function deletes posts older than 180 days when scheduled or manually run: `select public.delete_expired_tea();`
+- Replace the draft privacy notice's contact placeholder with a monitored contact and review it for POPIA before launch.
 
-## Local preview
-Open `index.html` using a local static server. The shared feed requires the Supabase setup above.
+## Moderator page
+`admin.html` remains in the repository for account sign-in, but public posts no longer require approval. The dashboard is not part of the publishing flow.
