@@ -123,3 +123,22 @@ begin
     alter publication supabase_realtime add table public.stories;
   end if;
 end $$;
+
+
+-- Five-star community ratings. One rating per browser ID per story; visitors may change it.
+create table if not exists public.story_ratings (
+ id uuid primary key default gen_random_uuid(),
+ story_id uuid not null references public.stories(id) on delete cascade,
+ client_token text not null,
+ rating integer not null check (rating between 1 and 5),
+ created_at timestamptz not null default now(),
+ unique(story_id,client_token)
+);
+alter table public.story_ratings enable row level security;
+drop policy if exists "Public can read story ratings" on public.story_ratings;
+drop policy if exists "Visitors can rate stories" on public.story_ratings;
+drop policy if exists "Visitors can update their story rating" on public.story_ratings;
+create policy "Public can read story ratings" on public.story_ratings for select to anon, authenticated using (true);
+create policy "Visitors can rate stories" on public.story_ratings for insert to anon, authenticated with check (exists(select 1 from public.stories s where s.id=story_id));
+create policy "Visitors can update their story rating" on public.story_ratings for update to anon, authenticated using (true) with check (exists(select 1 from public.stories s where s.id=story_id));
+grant select,insert,update on public.story_ratings to anon,authenticated;
