@@ -44,3 +44,9 @@ The current database has no posting rate limit by design. This makes it more vul
 - Visitors can rate each story from 1 to 5 stars. Their browser can update its own rating.
 - Trending stories are ranked by average star rating, with number of ratings as the tie-breaker.
 - After deploying this update, run the updated `supabase-schema.sql` in Supabase SQL Editor to create the ratings table and policies.
+
+## Anonymous comments
+- Every story has a public comment thread. Visitors can comment without an account.
+- Comments are limited to 500 characters.
+- Run the updated supabase-schema.sql in Supabase SQL Editor to create the comments table and access policies.
+- Comments are public and need regular review for harmful content.
