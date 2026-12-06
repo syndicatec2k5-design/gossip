@@ -17,3 +17,27 @@
 .story-actions button{font-size:10px;color:#8b8b91}
 .story-actions button:hover{color:#e33d8d}
 @media(max-width:480px){.story-card-header{padding:20px 15px 12px}.story-card-body{padding:18px 17px 20px}.story-text{font-size:18px}.story-actions{padding:0 17px 15px}}
+
+/* Bright mixed-colour theme for the public confession wall */
+:root{--pink:#ed2786;--orange:#ff8a18;--purple:#7954d8;--blue:#258bd7;--teal:#16a69a;--yellow:#f0b629}
+body{background:linear-gradient(135deg,#fff7fb 0%,#f5f1ff 28%,#eff9ff 58%,#fff7ed 100%);background-attachment:fixed}
+.campus-scene{background:linear-gradient(135deg,#fff0f7dd,#f2edffdc 35%,#eaf8ffdf 68%,#fff2e4e8)}
+.brand-mark,.mini-logo{background:linear-gradient(135deg,#ed2786 0%,#ff8a18 35%,#7954d8 68%,#258bd7 100%)}
+.share-link,.primary-btn{background:linear-gradient(105deg,#ed2786 0%,#ff8a18 38%,#7954d8 72%,#258bd7 100%)}
+.hero h1 em,.rules-intro h2 em{background:linear-gradient(90deg,#ed2786,#ff8a18 28%,#7954d8 62%,#258bd7);background-clip:text;color:transparent}
+.pulse{background:#ed2786;box-shadow:0 0 0 5px #ed278633}
+.stats-strip strong{background:linear-gradient(90deg,#ed2786,#ff8a18,#7954d8,#258bd7);background-clip:text;color:transparent}
+.story-card:nth-child(5n+1) .story-card-header{background:linear-gradient(110deg,#ed1688,#ff8a12)}
+.story-card:nth-child(5n+2) .story-card-header{background:linear-gradient(110deg,#7048d8,#b34bd4)}
+.story-card:nth-child(5n+3) .story-card-header{background:linear-gradient(110deg,#168fce,#25b8b0)}
+.story-card:nth-child(5n+4) .story-card-header{background:linear-gradient(110deg,#ef6a35,#e9b52b)}
+.story-card:nth-child(5n) .story-card-header{background:linear-gradient(110deg,#2679d5,#5b55d9)}
+.story-card:nth-child(5n+1) .story-card-body,.story-card:nth-child(5n+1) .story-actions{background:#fff1f7}
+.story-card:nth-child(5n+2) .story-card-body,.story-card:nth-child(5n+2) .story-actions{background:#f4f0ff}
+.story-card:nth-child(5n+3) .story-card-body,.story-card:nth-child(5n+3) .story-actions{background:#eefaff}
+.story-card:nth-child(5n+4) .story-card-body,.story-card:nth-child(5n+4) .story-actions{background:#fff8e9}
+.story-card:nth-child(5n) .story-card-body,.story-card:nth-child(5n) .story-actions{background:#eef4ff}
+.story-card{border-color:#ffffff;box-shadow:0 8px 25px rgba(60,40,90,.09)}
+.story-country{color:#fff}
+.live-pill{background:linear-gradient(100deg,#fff0f7,#f2edff,#eaf8ff);color:#7650b8}
+.section-kicker{color:#8a55c8}
