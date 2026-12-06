@@ -29,6 +29,8 @@ create table if not exists public.stories (
 alter table public.stories add column if not exists body text;
 alter table public.stories add column if not exists client_token text;
 alter table public.stories add column if not exists created_at timestamptz not null default now();
+alter table public.stories add column if not exists latitude double precision;
+alter table public.stories add column if not exists longitude double precision;
 alter table public.stories alter column country drop not null;
 alter table public.stories alter column status set default 'approved';
 alter table public.stories alter column body drop not null;
@@ -104,3 +106,17 @@ alter table public.stories drop constraint if exists stories_latitude_range;
 alter table public.stories drop constraint if exists stories_longitude_range;
 alter table public.stories add constraint stories_latitude_range check (latitude is null or latitude between -90 and 90);
 alter table public.stories add constraint stories_longitude_range check (longitude is null or longitude between -180 and 180);
+
+
+-- Enable Supabase Realtime for the public stories feed (safe to run more than once).
+do $$
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime'
+      and schemaname = 'public'
+      and tablename = 'stories'
+  ) then
+    alter publication supabase_realtime add table public.stories;
+  end if;
+end $$;
