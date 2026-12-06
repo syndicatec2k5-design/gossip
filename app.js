@@ -139,7 +139,7 @@ function updateStoryDots(){
  const dots=mapSvg.selectAll('circle.story-dot').data(mapped,s=>s.id);
  dots.exit().remove();
  const merged=dots.enter().append('circle').attr('class','story-dot').attr('r',4.2).attr('stroke','#fff').attr('stroke-width','.8').attr('filter','url(#dotGlow)').style('cursor','pointer').merge(dots);
- merged.attr('fill',s=>s.random?'#ffb45e':'#82baff')
+ merged.attr('fill','#3b9cff')
   .attr('cx',s=>mapProjection([s.mapLongitude,s.mapLatitude])[0])
   .attr('cy',s=>mapProjection([s.mapLongitude,s.mapLatitude])[1])
   .on('click',(event,s)=>{event.stopPropagation();window.location.href='stories.html#story-'+encodeURIComponent(s.id)});
