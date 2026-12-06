@@ -315,3 +315,37 @@ body{background:linear-gradient(135deg,#fff7fb 0%,#f5f1ff 28%,#eff9ff 58%,#fff7e
 
 /* Tea map: all story dots use the same blue colour */
 .legend-dot.one,.legend-dot.two{background:#3b9cff}
+
+
+/* Dark theme for Public Group Activity only */
+.group-page{color:#e8edf6}
+.group-page>.panel{background:#111827;border:1px solid #293548;box-shadow:0 22px 60px rgba(0,0,0,.28)}
+.group-page>.panel>h2{color:#f4f7fc}
+.group-page>.panel>.muted{color:#a5b1c2}
+.group-page .section-kicker{color:#83baff}
+.group-page .group-create{background:#172233;border-color:#304158}
+.group-page .group-create label{color:#e6edf7}
+.group-page .group-create input,.group-page .group-create textarea,.group-page .group-message-form input{background:#0d1522;border:1px solid #35445a;color:#edf4ff}
+.group-page .group-create input::placeholder,.group-page .group-create textarea::placeholder,.group-page .group-message-form input::placeholder{color:#8190a5}
+.group-page .group-create input:focus,.group-page .group-create textarea:focus,.group-page .group-message-form input:focus{border-color:#4299ef;box-shadow:0 0 0 3px #4299ef22}
+.group-page .group-directory,.group-page .group-chat{background:#151f2e;border-color:#304057}
+.group-page .group-list-heading h3,.group-page .group-chat-header h3{color:#f1f5fb}
+.group-page .live-pill{background:#1d3550;color:#9acbff}
+.group-page .live-pill i{background:#48a5ff}
+.group-page .group-room-button{background:#1b293b;border-color:#34465f;color:#edf4ff}
+.group-page .group-room-button:hover,.group-page .group-room-button.selected{background:#203a56;border-color:#4b9de8}
+.group-page .group-room-button span{color:#b0bdce}
+.group-page .group-room-button small{color:#8292a8}
+.group-page .group-chat-empty{color:#a5b2c4}
+.group-page .group-chat-empty h3{color:#f0f5fc}
+.group-page .group-chat-header,.group-page .group-message-form{background:#172334;border-color:#304057}
+.group-page .group-chat-header .muted{color:#a5b2c4}
+.group-page .group-messages{background:linear-gradient(180deg,#101a28,#0d1521)}
+.group-page .group-message{background:#1b2a3d;border-color:#34465d;color:#edf4ff}
+.group-page .group-message-meta{color:#8fc5ff}
+.group-page .group-message-meta time,.group-page .group-safety{color:#91a0b4}
+.group-page .group-message p{color:#e6edf7}
+.group-page .group-create .form-feedback,.group-page .group-message-form .form-feedback{color:#86d6ae}
+.group-page .empty-state{color:#9eacc0}
+.group-page .delete-group-btn{background:#40212b;border:1px solid #75404d;color:#ffc4ce;border-radius:9px;padding:8px 10px;font-size:10px;font-weight:800;cursor:pointer}
+@media(max-width:760px){.group-page>.panel{padding:18px}}
