@@ -15,7 +15,7 @@ function render(){
  document.getElementById('feed-label').textContent=selectedArea?'Stories within about 20 km of this map point':'Latest public stories';
  document.getElementById('clear-filter').hidden=!selectedArea;
  if(!visible.length){list.innerHTML='<div class="empty-state"><span>☕</span><h3>The kettle is warming up.</h3><p>Be the first to share some tea with everyone.</p></div>';return}
- list.innerHTML=visible.map(s=>'<article class="story-card"><div class="story-meta"><span>ANONYMOUS · '+niceDate(s.created_at)+'</span><span class="story-country">✦ PUBLIC</span></div><p class="story-text">'+safeText(s.body)+'</p><div class="story-actions"><button data-action="report" data-id="'+s.id+'">⚑ Report</button><button data-action="copy" data-id="'+s.id+'">↗ Share</button></div></article>').join('');
+ list.innerHTML=visible.map(s=>'<article class="story-card"><div class="story-card-header"><h3>send me anonymous<br>confessions</h3><div class="story-meta"><span>ANONYMOUS · '+niceDate(s.created_at)+'</span><span class="story-country">✦ PUBLIC</span></div></div><div class="story-card-body"><p class="story-text">'+safeText(s.body)+'</p></div><div class="story-actions"><button data-action="report" data-id="'+s.id+'">⚑ Report</button><button data-action="copy" data-id="'+s.id+'">↗ Share</button></div></article>').join('');
 }
 async function loadStories(){
  if(!client){document.querySelector('.demo-warning').textContent='Connect Supabase to make the public wall shared across devices. See README.md for setup.';stories=[];render();return}
