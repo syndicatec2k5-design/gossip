@@ -101,7 +101,8 @@ function distanceKm(lat1,lon1,lat2,lon2){
  return 6371*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
 }
 let mapSvg=null;
-document.getElementById('attach-location').addEventListener('click',()=>{
+const attachLocationButton=document.getElementById('attach-location');
+if(attachLocationButton)attachLocationButton.addEventListener('click',()=>{
  if(attachedLocation){attachedLocation=null;document.getElementById('location-status').textContent='Location removed. Your story will not be mapped.';document.getElementById('attach-location').textContent='◎ Attach my approximate location';return}
  if(!navigator.geolocation){document.getElementById('location-status').textContent='Location is not supported by this browser.';return}
  const status=document.getElementById('location-status');status.textContent='Waiting for your permission…';
@@ -110,7 +111,8 @@ document.getElementById('attach-location').addEventListener('click',()=>{
   status.textContent='Approximate location attached. Tap the button again to remove it.';document.getElementById('attach-location').textContent='✓ Location attached · remove';
  },err=>{status.textContent=err.code===1?'Location permission was denied. You can still post without it.':'Could not get location. You can still post without it.';},{enableHighAccuracy:false,timeout:10000,maximumAge:300000});
 });
-document.getElementById('clear-filter').addEventListener('click',()=>{selectedArea=null;render()});
+const clearFilterButton=document.getElementById('clear-filter');
+if(clearFilterButton)clearFilterButton.addEventListener('click',()=>{selectedArea=null;render()});
 function updateStoryDots(){
  if(!mapProjection||!mapSvg||!mapSvg.node()||!document.getElementById('map-status'))return;
  const located=stories.filter(s=>s.latitude!==null&&s.latitude!==undefined&&s.longitude!==null&&s.longitude!==undefined);
@@ -123,7 +125,8 @@ function updateStoryDots(){
 }
 async function drawWorldMap(){
  if(!document.getElementById('worldMap'))return;
- const svg=d3.select('#worldMap');if(!window.d3||!window.topojson){svg.html('<text x="50%" y="50%" fill="#aab6c7" text-anchor="middle">Map could not load</text>');return}
+ if(!window.d3||!window.topojson){d3.select('#worldMap').html('<text x="50%" y="50%" fill="#aab6c7" text-anchor="middle">Map libraries did not load. Refresh to try again.</text>');return}
+  const svg=d3.select('#worldMap');if(!window.d3||!window.topojson){svg.html('<text x="50%" y="50%" fill="#aab6c7" text-anchor="middle">Map could not load</text>');return}
  try{
   const w=760,h=360;svg.attr('viewBox','0 0 '+w+' '+h).attr('preserveAspectRatio','xMidYMid meet');
   const world=await d3.json('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json');const features=topojson.feature(world,world.objects.countries);
