@@ -20,8 +20,8 @@
   <div class="campus-scene" aria-hidden="true"></div>
   <header class="topbar">
     <a class="brand" href="#"><span class="brand-mark">T</span><span>tea <b>around the corner</b></span></a>
-    <nav><a href="#feed">The tea</a><a href="#globe-section">Tea map</a><a href="#guidelines">Community rules</a></nav>
-    <a class="share-link" href="#share">Share a secret <span>↗</span></a>
+    <nav><a href="#feed">The tea</a><a href="#globe-section">Tea map</a><a href="#guidelines">Community rules</a><a href="share.html">Share a story</a></nav>
+    <a class="share-link" href="share.html">Share a secret <span>↗</span></a>
   </header>
 
   <main>
@@ -30,7 +30,7 @@
         <span class="eyebrow"><span class="pulse"></span> A LITTLE SPACE TO LET IT OUT</span>
         <h1>Everyone has a story.<br><em>What's yours?</em></h1>
         <p>Share the good times, funny moments, happy memories, kind words, little wins, or a secret you need to get off your chest. This is a place for everyone to connect through stories — anonymously and without judgement.</p>
-        <div class="hero-actions"><a class="primary-btn" href="#share">Share your secret <span>✦</span></a><a class="text-btn" href="#feed">Read the latest ↓</a></div>
+        <div class="hero-actions"><a class="primary-btn" href="share.html">Share your secret <span>✦</span></a><a class="text-btn" href="#feed">Read the latest ↓</a></div>
         <div class="privacy-note"><span>◉</span> No public profiles. Stories appear instantly.</div>
       </div>
       <div class="hero-card live-chat-card">
@@ -52,22 +52,6 @@
     </section>
 
     <section class="content-grid">
-      <section class="panel compose-panel" id="share">
-        <div class="section-kicker">YOUR TURN</div>
-        <h2>Drop the tea.</h2>
-        <p class="muted">Share a happy memory, funny moment, celebration, kind message, life lesson or personal confession. Good times are always welcome here — everyone is welcome.</p>
-        <form id="story-form">
-          <label for="story">Your anonymous message</label>
-          <textarea id="story" required placeholder="I have never told anyone this, but…"></textarea>
-          <div class="form-meta"><span>This is a positive space. Harmful posts will be removed.</span><span id="char-count">0 characters</span></div>
-          <div class="location-control"><button class="location-btn" type="button" id="attach-location">◎ Attach my approximate location</button><span id="location-status" aria-live="polite">Location is optional and off.</span><p class="location-help">Your browser asks permission first. Coordinates are rounded to protect your privacy. You can post without location.</p></div>
-          <label class="check-row"><input type="checkbox" id="agree" required><span>I agree to the <a href="#guidelines">community rules</a>.</span></label>
-
-          <button class="primary-btn submit-btn" type="submit">Post anonymously <span>✦</span></button>
-          <p class="form-feedback" id="form-feedback" role="status"></p>
-        </form>
-      </section>
-
       <section class="panel feed-panel" id="feed">
         <div class="feed-heading"><div><div class="section-kicker">THE CONFESSION WALL</div><h2>Secrets & stories ☕</h2></div><span class="live-pill"><i></i> PUBLIC WALL</span></div>
         <div class="wall-decorations" aria-hidden="true"><div class="wall-cup"><span>☕</span><small>fresh tea</small></div><div class="wall-fly"><span class="fly-bug">🪰</span><span class="fly-bubble">Let me tell you something…</span></div></div>
