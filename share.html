@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ed2786">
+  <meta name="description" content="Share your story anonymously on Tea Around the Corner.">
+  <title>Share a story | Tea Around the Corner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html"><span class="brand-mark">T</span><span>tea <b>around the corner</b></span></a>
+    <nav><a href="index.html#feed">The tea</a><a href="index.html#trending">Trending</a><a href="index.html#guidelines">Community rules</a></nav>
+    <a class="share-link" href="index.html">Back to stories <span>↗</span></a>
+  </header>
+  <main class="share-page-main">
+    <section class="panel compose-panel share-compose-panel" id="share">
+      <a class="back-to-wall" href="index.html">← Back to the story wall</a>
+      <div class="section-kicker">YOUR TURN</div>
+      <h2>Drop the tea.</h2>
+      <p class="muted">Share a happy memory, funny moment, celebration, kind message, life lesson or personal confession. Good times are always welcome here — everyone is welcome.</p>
+      <form id="story-form">
+        <label for="story">Your anonymous message</label>
+        <textarea id="story" required maxlength="5000" placeholder="I have never told anyone this, but…"></textarea>
+        <div class="form-meta"><span>This is a positive space. Harmful posts will be removed.</span><span id="char-count">0 characters</span></div>
+        <div class="location-control"><button class="location-btn" type="button" id="attach-location">◎ Attach my approximate location</button><span id="location-status" aria-live="polite">Location is optional and off.</span><p class="location-help">Your browser asks permission first. Coordinates are rounded to protect your privacy. You can post without location.</p></div>
+        <label class="check-row"><input type="checkbox" id="agree" required><span>I agree to the <a href="index.html#guidelines">community rules</a>.</span></label>
+        <button class="primary-btn submit-btn" type="submit">Post anonymously <span>✦</span></button>
+        <p class="form-feedback" id="form-feedback" role="status"></p>
+      </form>
+    </section>
+  </main>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
