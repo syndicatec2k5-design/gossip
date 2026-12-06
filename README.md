@@ -38,3 +38,9 @@ The current database has no posting rate limit by design. This makes it more vul
 - Each location-tagged story appears as a blue dot. Tap a dot to filter stories to an approximately 20 km radius.
 - Location can be removed before posting. Stories without a location remain public but do not appear on the map.
 - This is opt-in approximate location sharing, not background tracking.
+
+
+## Trending stories and five-star ratings
+- Visitors can rate each story from 1 to 5 stars. Their browser can update its own rating.
+- Trending stories are ranked by average star rating, with number of ratings as the tie-breaker.
+- After deploying this update, run the updated `supabase-schema.sql` in Supabase SQL Editor to create the ratings table and policies.
