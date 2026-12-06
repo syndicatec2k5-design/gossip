@@ -155,3 +155,15 @@ body{background:linear-gradient(135deg,#fff7fb 0%,#f5f1ff 28%,#eff9ff 58%,#fff7e
 .comment-item{padding:9px 11px;border-radius:12px;background:#faf5fb;border:1px solid #f1e8f1}
 .comment-item b{color:#b34d88;font-size:10px}.comment-item p{margin:4px 0;color:#443a47;font-size:12px;line-height:1.45;overflow-wrap:anywhere;white-space:pre-wrap}.comment-item time{color:#a69aa8;font-size:9px}.no-comments{margin:3px 0;color:#a89aa9;font-size:10px}
 .comment-form{display:flex;gap:7px;margin-top:5px}.comment-form input{min-width:0;flex:1;border:1px solid #eadde9;border-radius:20px;background:#fff;padding:9px 12px;color:#382d3a;font:inherit;font-size:11px;outline:none}.comment-form input:focus{border-color:#dc83b0;box-shadow:0 0 0 3px #dc83b01c}.comment-form button{border:0;border-radius:20px;padding:0 15px;background:linear-gradient(120deg,#e84b96,#fa9b57);color:white;font-size:10px;font-weight:800;cursor:pointer}.comment-form button:disabled{opacity:.55;cursor:wait}
+
+/* Story category selector and homepage category filters */
+.category-filter-wrap{margin:14px 0 8px;padding:14px 15px;border:1px solid #f0e4ef;border-radius:17px;background:linear-gradient(120deg,#fff5fa,#f5f2ff,#eff9ff)}
+.category-filter-title{margin:0 0 10px;color:#85647f;font-size:10px;font-weight:900;letter-spacing:.8px;text-transform:uppercase}
+.category-bar{display:flex;flex-wrap:wrap;gap:8px}
+.category-chip{border:1px solid #eadce9;border-radius:30px;padding:9px 13px;background:#fff;color:#69586c;font:700 11px 'DM Sans',sans-serif;cursor:pointer;white-space:nowrap;transition:transform .15s,box-shadow .15s,background .15s}
+.category-chip:hover{transform:translateY(-1px);box-shadow:0 4px 12px #7954d822}
+.category-chip.active{border-color:#d94b94;background:linear-gradient(110deg,#ed2786,#7954d8);color:#fff;box-shadow:0 5px 14px #d94b9430}
+.compose-category-bar{margin:8px 0 17px}
+.compose-category-bar .category-chip{padding:10px 14px}
+.story-card-label{padding:5px 9px;border-radius:20px;background:#fff0f7;color:#b84c89}
+@media(max-width:520px){.category-chip{padding:8px 10px;font-size:10px}.category-filter-wrap{padding:12px}.compose-category-bar{gap:7px}}
